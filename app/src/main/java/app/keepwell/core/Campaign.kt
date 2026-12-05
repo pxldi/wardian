@@ -31,8 +31,11 @@ data class Target(
 )
 
 object Campaign {
-    /** The iron a place's prize is worth: what a relic was worth when save version 6 turned relics into iron. */
-    const val PRIZE = Save.RELIC_IRON
+    /**
+     * The iron a place's prize is worth. Less than a stored relic converts to ([Save.RELIC_IRON]):
+     * relics could not pay for research and iron can, so a full relic's worth sped the campaign up.
+     */
+    const val PRIZE = 10
 
     private fun hut(x: Float, z: Float) = Site("hut", x, z, 2, 150, label = "Hut")
     private fun tent(x: Float, z: Float) = Site("tent", x, z, 2, 110, label = "Tent")
