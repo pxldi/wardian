@@ -30,13 +30,13 @@ habit / task step / focus minute ──► resources and work ──► build, t
         ▲                                                          │
         │                       buildings yield on active days ◄───┤
         │                                                          ▼
-        └── iron, relics, tribute ◄── campaign battles you start ◄─ army
+        └── iron, tribute ◄────────── campaign battles you start ◄─ army
 ```
 
 ### Earning (implemented in `core/Game.kt`, tested in `RulesTest.kt`)
 | Action | Pays |
 |---|---|
-| Habit done | 10 + momentum (days kept in the last 14, capped at 10) of the habit's resource: food, timber, stone or lore |
+| Habit done | 10 + momentum (days kept in the last 14, capped at 10) of the habit's resource: food or timber |
 | First habit after a missed day | +5 comeback bonus |
 | Press "just 2 minutes" on a task | +2 work, before any work is done |
 | Finish a task step | +5 work |
@@ -44,7 +44,7 @@ habit / task step / focus minute ──► resources and work ──► build, t
 | Focus session left early | half the minutes done |
 | Any focus time | builders work 5× faster while it runs |
 | Each active day | every building's yield, plus tribute from every place taken |
-| Timed habit kept in its window | 3 embers on sale at the trader's cart (5 food each) |
+| Timed habit kept in its window | +9 work, and the trader's cart comes with one offer a day |
 
 Momentum loses one point per miss and never resets to zero. Nothing lowers your store except spending.
 
@@ -56,11 +56,11 @@ A 32 by 32 tile plot under the blight fog, which leaves 20 tiles across open at 
 | Hearth (was the town hall) | Its level sets what you may build; each level has a name: 1 Spark, 2 Kindling, 3 Ember |
 | House | One builder each, up to 1, 2, 3 houses at Hearth 1 to 3; each level up makes every builder 5% faster |
 | Army camp | Holds the army: 6, 8 or 10 places by level, up to 1, 2, 3 camps; troops wander its yard |
-| Farm, lumber camp, quarry, library | Yield food, timber, stone, lore on each active day |
+| Farm, lumber camp | Yield food and timber on each active day |
 | Workshop | Wakes clay brutes and wicker archers; level 2 wakes moss colossi |
 | Tower | Shoots raiders in a defence |
-| Forge (Hearth 2) | Researches troop levels 2 and 3 with iron and lore |
-| Watermill (Hearth 2) | Farms yield half again as much; needs a relic |
+| Forge (Hearth 2) | Researches troop levels 2 and 3 with food and iron |
+| Watermill (Hearth 2) | Farms yield half again as much; needs iron |
 | Bell tower, training yard, scriptorium, standing stone | Come with a habit's goal (sleep, exercise, study, any other) and level with it (`core/Goals.kt`) |
 
 Buildings are placed by hand and can be moved for free, also while they are being built.

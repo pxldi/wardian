@@ -10,7 +10,7 @@ import org.junit.Test
 
 class GoalsTest {
     private val today = LocalDate.of(2026, 12, 4)
-    private val read = Habit("read", "Read", goal = Goal.Study, yields = Res.Lore)
+    private val read = Habit("read", "Read", goal = Goal.Study, yields = Res.Food)
     private val wake = Habit("wake", "Get up", window = Window(LocalTime.of(7, 0)), goal = Goal.Sleep)
     private fun with(vararg h: Habit): GameState = h.fold(Start.village()) { s, it -> Actions.saveHabit(s, it) }
 
@@ -53,15 +53,15 @@ class GoalsTest {
         assertEquals(1, Goals.days(s, Goal.Study))
     }
 
-    @Test fun aTimedGoalLevelsWithEmbersNotDays() {
+    @Test fun aTimedGoalIsRaisedWithWorkNotDays() {
         var s = keep(with(wake), "wake", 30, LocalTime.of(7, 0))
         assertEquals("days alone do not level it", 1, Goals.level(s, Goal.Sleep))
         val tower = Goals.building(s, Goal.Sleep)!!
-        assertNull(Actions.upgrade(s, tower.id, 0L))
-        s = s.copy(store = s.store + Stock(embers = 42))
-        s = Actions.upgrade(s, tower.id, 0L)!!
+        val cost = Kind.BellTower.levels[1].cost.work
+        assertNull(Actions.upgrade(s.copy(store = s.store.copy(work = cost - 1)), tower.id, 0L))
+        s = Actions.upgrade(s.copy(store = s.store.copy(work = cost + 90)), tower.id, 0L)!!
         assertEquals("instant, no builder", 2, Goals.level(s, Goal.Sleep))
-        assertEquals(30, s.store.embers)
+        assertEquals(90, s.store.work)
         assertTrue(s.sites.isEmpty())
         assertNull("level 3 waits for a harder version", Actions.upgrade(s, s.buildings.first { it.kind == Kind.BellTower }.id, 0L))
     }
@@ -69,7 +69,7 @@ class GoalsTest {
     @Test fun aDeletedTimedHabitKeepsTheLevelAndCountsDaysFromZero() {
         var s = keep(with(wake, wake.copy(id = "early", name = "Lights on", window = null)), "early", 5)
         val tower = Goals.building(s, Goal.Sleep)!!
-        s = Actions.upgrade(s.copy(store = s.store + Stock(embers = 12)), tower.id, 0L)!!
+        s = Actions.upgrade(s.copy(store = s.store + Stock(work = 36)), tower.id, 0L)!!
         s = Actions.deleteHabit(s, "wake")
         assertEquals(2, Goals.level(s, Goal.Sleep))
         assertEquals(0, Goals.days(s, Goal.Sleep))
@@ -84,7 +84,7 @@ class GoalsTest {
     }
 
     @Test fun theHearthWaitsForEveryLiveGoalBuilding() {
-        var s = with(read).copy(activeDays = (0L..20L).map { today.minusDays(it) }.toSet(), store = Stock(9999, 9999, 9999, 9999, 9999, 9, 9999))
+        var s = with(read).copy(activeDays = (0L..20L).map { today.minusDays(it) }.toSet(), store = Stock(9999, 9999, 9999, 9999))
         val hall = s.buildings.first { it.kind == Kind.Hall }
         s = Actions.upgrade(s, hall.id, 0L)!!.let { Actions.finishAll(it, 0L) }
         assertEquals("level 1 is enough for Hearth 2", 2, Village.hearth(s))
@@ -110,9 +110,9 @@ class GoalsTest {
         assertEquals("Needs the scriptorium at level 3", Goals.blockedHearth(raised, 4))
     }
 
-    @Test fun theScriptoriumCopiesLore() {
+    @Test fun theScriptoriumYieldsFood() {
         val s = with(read)
-        assertEquals(Village.dailyYield(Start.village()).lore + 4, Village.dailyYield(s).lore)
+        assertEquals(Village.dailyYield(Start.village()).food + 4, Village.dailyYield(s).food)
     }
 
     @Test fun theStandingStoneRaisesEveryYield() {
@@ -164,7 +164,7 @@ class GoalsTest {
             reached.putIfAbsent(Village.hearth(s), day)
             d = d.plusDays(1)
         }
-        println("routine: hearth levels on days $reached; bell ${Goals.level(s, Goal.Sleep)}, scriptorium ${Goals.level(s, Goal.Study)}, embers ${s.store.embers}")
+        println("routine: hearth levels on days $reached; bell ${Goals.level(s, Goal.Sleep)}, scriptorium ${Goals.level(s, Goal.Study)}, work ${s.store.work}")
         assertTrue("Hearth 2 on day ${reached[2]}", (reached[2] ?: 99) <= 9)
         assertTrue("Hearth 3 on day ${reached[3]}", (reached[3] ?: 99) <= 19)
         assertEquals(3, Goals.level(s, Goal.Sleep))

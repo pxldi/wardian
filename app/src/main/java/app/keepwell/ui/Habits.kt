@@ -273,7 +273,7 @@ private fun LiveHabit(vm: GameUi, h: Habit, onEdit: (Draft) -> Unit, onTrader: (
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val n = Rules.habitReward(h, vm.today)
                 Amount(h.yields.icon, "+$n", Modifier.clearAndSetSemantics { contentDescription = "brings $n ${h.yields.label}" })
-                Amount(KwIcon.Embers, "+${Trader.EMBERS_PER_HABIT}", Modifier.clearAndSetSemantics { contentDescription = "and ${Trader.EMBERS_PER_HABIT} embers at the trader" })
+                Amount(KwIcon.Work, "+${Rules.TIMED_WORK}", Modifier.clearAndSetSemantics { contentDescription = "and ${Rules.TIMED_WORK} work for keeping it in its window" })
             }
         }
         Spacer(Modifier.height(10.dp))

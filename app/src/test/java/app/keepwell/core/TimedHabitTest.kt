@@ -16,7 +16,7 @@ class TimedHabitTest {
     private fun t(h: Int, m: Int) = LocalTime.of(h, m)
     private fun days(vararg back: Long) = back.map { today.minusDays(it) }.toSet()
     private val wake = Habit("wake", "Get up", window = seven, yields = Res.Food)
-    private fun state(vararg habits: Habit) = Start.village().copy(habits = habits.toList(), store = Stock(food = 200, timber = 200, stone = 200))
+    private fun state(vararg habits: Habit) = Start.village().copy(habits = habits.toList(), store = Stock(food = 200, timber = 400))
 
     @Test fun theWindowRunsFromEarlyToLate() {
         assertEquals(t(6, 45), seven.opens)
@@ -77,21 +77,30 @@ class TimedHabitTest {
         assertTrue(Save.encode(s).contains("\"at\":\"07:00\""))
     }
 
-    @Test fun anOldSaveHasNoEmbersAndNoWindows() {
+    @Test fun anOldSaveHasNoWindows() {
         val s = Save.decode("""{"version":4,"state":{"habits":[{"id":"a","name":"Read"}],"store":{"food":5}}}""")
         assertNull(s.habits.single().window)
         assertEquals(Stock(food = 5), s.store)
         assertEquals(Trade(), s.trade)
     }
 
-    @Test fun embersSurviveArithmetic() {
-        val a = Stock(food = 3, embers = 4)
-        assertEquals(8, (a + a).embers)
-        assertEquals(0, (a - a).embers)
-        assertEquals(12, (a * 3).embers)
-        assertEquals(4, a[Res.Embers])
-        assertEquals(Stock(embers = 2), Stock.of(Res.Embers, 2))
-        assertEquals("raids never pay embers", 0, a.share(1f).embers)
+    @Test fun anOldDaysEmberSaleStillLoads() {
+        val s = Save.decode("""{"version":5,"state":{"trade":{"day":"2026-12-04","embers":3,"offer":true}}}""")
+        assertEquals(Trade(today, offer = true), s.trade)
+    }
+
+    @Test fun aTimedHabitKeptInItsWindowPaysWork() {
+        val untimed = Actions.checkHabit(state(wake.copy(window = null)), "wake", today, t(7, 0))
+        val timed = Actions.checkHabit(state(wake), "wake", today, t(7, 0))
+        assertEquals(untimed.store.food, timed.store.food)
+        assertEquals(untimed.store.work + Rules.TIMED_WORK, timed.store.work)
+    }
+
+    @Test fun twoTimedHabitsPayTwice() {
+        val s = state(wake, Habit("walk", "Walk", window = Window(t(7, 0))))
+        val one = Actions.checkHabit(s, "wake", today, t(7, 0))
+        val both = Actions.checkHabit(one, "walk", today, t(7, 0))
+        assertEquals(one.store.work + Rules.TIMED_WORK, both.store.work)
     }
 
     // The trader.
@@ -121,56 +130,6 @@ class TimedHabitTest {
         assertTrue("on free ground", Village.fits(s, 1, p.x.toInt(), p.z.toInt()))
     }
 
-    @Test fun embersAreSoldOnlyAfterTheHabitIsKept() {
-        val s = state(wake)
-        assertNotNull(Trader.blockedEmbers(s, today, t(7, 0)))
-        assertNull(Trader.buyEmbers(s, today, t(7, 0)))
-        val kept = Actions.checkHabit(s, "wake", today, t(7, 0))
-        assertNull(Trader.blockedEmbers(kept, today, t(7, 0)))
-        val bought = Trader.buyEmbers(kept, today, t(7, 1), n = 99)!!
-        assertEquals(Trader.EMBERS_PER_HABIT, bought.store.embers)
-        assertEquals(kept.store - Trader.EMBER_PRICE * Trader.EMBERS_PER_HABIT, bought.store - Stock(embers = Trader.EMBERS_PER_HABIT))
-        assertNull("sold out for today", Trader.buyEmbers(bought, today, t(7, 2)))
-    }
-
-    @Test fun embersCannotBeBoughtOnceTheCartHasGone() {
-        val kept = Actions.checkHabit(state(wake), "wake", today, t(7, 0))
-        assertNull(Trader.buyEmbers(kept, today, t(9, 0)))
-    }
-
-    @Test fun movingTheWindowDoesNotReopenADaysSale() {
-        val bought = Trader.buyEmbers(Actions.checkHabit(state(wake), "wake", today, t(7, 0)), today, t(7, 0), n = 99)!!
-        val moved = Actions.saveHabit(bought, wake.copy(window = Window(t(9, 0))))
-        assertNull(Trader.buyEmbers(moved, today, t(9, 0)))
-        assertEquals("a new day brings new embers", Trader.EMBERS_PER_HABIT, Trader.embersLeft(moved.copy(habits = moved.habits.map { it.copy(doneOn = it.doneOn + today.plusDays(1)) }), today.plusDays(1)))
-    }
-
-    @Test fun twoTimedHabitsBringTwiceTheEmbers() {
-        val s = state(wake, Habit("walk", "Walk", window = Window(t(7, 0))))
-        val both = Actions.checkHabit(Actions.checkHabit(s, "wake", today, t(7, 0)), "walk", today, t(7, 0))
-        assertEquals(2 * Trader.EMBERS_PER_HABIT, Trader.embersLeft(both, today))
-    }
-
-    @Test fun anEmberIsBoughtOnlyWhenTheStoreCoversIt() {
-        val kept = Actions.checkHabit(state(wake).copy(store = Stock()), "wake", today, t(7, 0))
-        val poor = kept.copy(store = Trader.EMBER_PRICE * 2)
-        assertEquals(2, Trader.buyEmbers(poor, today, t(7, 0), n = 3)!!.store.embers)
-    }
-
-    @Test fun embersCanBePaidForInWork() {
-        val kept = Actions.checkHabit(state(wake), "wake", today, t(7, 0)).copy(store = Stock(work = 100))
-        assertNotNull("no food, but work", Trader.blockedEmbers(kept, today, t(7, 0)))
-        val bought = Trader.buyEmbers(kept, today, t(7, 0), n = 2, price = Trader.EMBER_WORK)!!
-        assertEquals(Stock(work = 100) - Trader.EMBER_WORK * 2 + Stock(embers = 2), bought.store)
-        val mixed = Trader.buyEmbers(bought.copy(store = bought.store + Stock(food = 50)), today, t(7, 0), n = 9)!!
-        assertEquals("both prices draw on the same day's embers", Trader.EMBERS_PER_HABIT, mixed.store.embers)
-    }
-
-    @Test fun onlyTheTradersPricesAreAccepted() {
-        val kept = Actions.checkHabit(state(wake), "wake", today, t(7, 0))
-        assertNull(Trader.buyEmbers(kept, today, t(7, 0), price = Stock(food = 1)))
-    }
-
     @Test fun theOfferRotatesByDay() {
         val week = (0L until Offer.entries.size).map { Trader.offer(today.plusDays(it)) }.toSet()
         assertEquals(Offer.entries.toSet(), week)
@@ -189,7 +148,7 @@ class TimedHabitTest {
             when (o) {
                 Offer.Brute -> assertEquals((s.army[Troop.Warden] ?: 0) + 1, after.army[Troop.Warden])
                 Offer.Iron -> assertEquals(s.store.iron + 5, after.store.iron)
-                Offer.Books -> assertEquals(s.store.lore + 20, after.store.lore)
+                Offer.Grain -> assertEquals(s.store.food + 20, after.store.food)
                 Offer.BuildersHour -> assertEquals(30 * 60_000L, after.sites.single().left)
             }
             assertNull("one a day", Trader.buyOffer(after, d, t(7, 0), now = 0L))

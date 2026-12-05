@@ -48,9 +48,9 @@ class RulesTest {
     }
 
     @Test fun aHabitPaysTheResourceItYields() {
-        val s = GameState(habits = listOf(Habit("a", "Read", yields = Res.Lore)))
+        val s = GameState(habits = listOf(Habit("a", "Walk", yields = Res.Timber)))
         val after = Actions.checkHabit(s, "a", today)
-        assertEquals(Rules.HABIT_BASE, after.store.lore)
+        assertEquals(Rules.HABIT_BASE, after.store.timber)
         assertEquals(0, after.store.food)
     }
 

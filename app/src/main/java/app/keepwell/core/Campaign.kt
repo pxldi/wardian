@@ -14,6 +14,8 @@ data class Target(
     val sites: List<Site>,
     val posts: List<Post>,
     val spoils: Stock,
+    /** Iron paid in full, on top of [spoils], the first time the place falls. Older versions paid a relic. */
+    val prize: Int = 0,
     val tribute: Stock = Stock(),
     val repeatable: Boolean = false,
     val again: Stock = Stock(),
@@ -29,6 +31,9 @@ data class Target(
 )
 
 object Campaign {
+    /** The iron a place's prize is worth: what a relic was worth when save version 6 turned relics into iron. */
+    const val PRIZE = Save.RELIC_IRON
+
     private fun hut(x: Float, z: Float) = Site("hut", x, z, 2, 150, label = "Hut")
     private fun tent(x: Float, z: Float) = Site("tent", x, z, 2, 110, label = "Tent")
     private fun palisade(x: Float, z: Float, dmg: Int = 10) = Site("watchtower", x, z, 1, 150, damage = dmg, range = 5f, label = "Watchtower")
@@ -86,20 +91,20 @@ object Campaign {
             advice = "Slingers stand behind the imps. Archers outrange them.",
         ),
         Target(
-            "ford", "Ford tower", "A stone tower guards the ford. A relic hangs in its chapel.", 2, "mill",
+            "ford", "Ford tower", "A stone tower guards the ford. Iron is hoarded in its chapel.", 2, "mill",
             listOf(
                 Site("fordtower", 8f, 8f, 2, 450, main = true, damage = 24, range = 5.5f, label = "Ford tower"),
                 hut(5f, 6f), hut(11f, 10f), tower(4.5f, 10.5f, 24), tower(4.5f, 4f, 24), store(10.5f, 5.5f),
             ),
             many(UnitKind.Guard, 7f to 10f, 10f to 8f, 6.5f to 7.5f, 9f to 6f, 5.5f to 8.5f) + many(UnitKind.Bowman, 8f to 10.5f, 10.5f to 7.5f, 6f to 5f),
-            Stock(stone = 120, iron = 15, relics = 1),
-            tribute = Stock(food = 20, stone = 15),
+            Stock(timber = 120, iron = 15), prize = PRIZE,
+            tribute = Stock(food = 20, timber = 15),
             mapX = 0.62f, mapY = 0.78f,
             advice = "The ford tower hits hard. Moss colossi go for towers first.",
             mix = mapOf(Troop.Warden to 30, Troop.Archer to 20, Troop.Rider to 50),
         ),
         Target(
-            "hill", "Hill fort", "The fort on the hill watches every road. It keeps a relic in its vault.", 2, "ford",
+            "hill", "Hill fort", "The fort on the hill watches every road. It keeps an iron hoard in its vault.", 2, "ford",
             walled(
                 5, 10,
                 listOf(
@@ -109,8 +114,8 @@ object Campaign {
             ),
             many(UnitKind.Guard, 6f to 8f, 10f to 8f, 8f to 6f, 8f to 10.2f, 12f to 8f, 4.5f to 8f) +
                 many(UnitKind.Bowman, 6.5f to 6.5f, 9.5f to 9.8f, 9.6f to 6.2f) + many(UnitKind.Bats, 7f to 9.5f, 9f to 7f),
-            Stock(iron = 30, lore = 60, relics = 1),
-            tribute = Stock(food = 20, stone = 10, lore = 5),
+            Stock(food = 60, iron = 30), prize = PRIZE,
+            tribute = Stock(food = 25, timber = 10),
             mapX = 0.7f, mapY = 0.5f,
             advice = "Walls ring the fort and bats roost in it. Archers shoot over the walls and bring the bats down while brutes break through.",
             mix = mapOf(Troop.Warden to 40, Troop.Archer to 50, Troop.Rider to 10),
@@ -124,8 +129,8 @@ object Campaign {
             many(UnitKind.Knight, 6.5f to 9.5f, 9.8f to 6.4f, 10f to 9.5f, 5.5f to 7.5f, 6.5f to 11f) +
                 many(UnitKind.Bowman, 7f to 6f, 9.5f to 11f, 6f to 8.2f, 7.5f to 10.5f) +
                 many(UnitKind.Spider, 4.5f to 6.5f, 4.5f to 10f, 9f to 4.5f),
-            Stock(lore = 120, iron = 20, relics = 1),
-            tribute = Stock(food = 20, lore = 10),
+            Stock(food = 120, iron = 20), prize = PRIZE,
+            tribute = Stock(food = 30),
             mapX = 0.56f, mapY = 0.22f,
             advice = "Champions hit hard up close and spiders web whoever comes near. Keep archers behind a line of brutes.",
             mix = mapOf(Troop.Warden to 40, Troop.Archer to 40, Troop.Rider to 20),
@@ -144,8 +149,8 @@ object Campaign {
                 many(UnitKind.Knight, 10f to 6.5f, 10f to 9.5f) +
                 many(UnitKind.Guard, 8f to 6f, 8f to 10f, 10f to 8f, 3f to 8f, 13f to 8f) +
                 many(UnitKind.Bowman, 7f to 5.5f, 9f to 10.5f, 10.5f to 9f),
-            Stock(food = 150, timber = 150, stone = 150, iron = 60, relics = 1),
-            tribute = Stock(food = 10, timber = 10, stone = 10, lore = 10, iron = 2),
+            Stock(food = 150, timber = 300, iron = 60), prize = PRIZE,
+            tribute = Stock(food = 20, timber = 20, iron = 2),
             mapX = 0.84f, mapY = 0.2f,
             advice = "The Blight King's fog slows everyone near him. Archers can shoot him from outside it; colossi take the towers.",
             mix = mapOf(Troop.Warden to 20, Troop.Archer to 50, Troop.Rider to 30),
@@ -210,14 +215,14 @@ object Campaign {
                 ),
                 many(UnitKind.Guard, 7f to 10f, 10f to 8f, 6.5f to 7.5f, 9f to 6f, 5.5f to 9f, 8f to 11.5f) +
                     many(UnitKind.Bowman, 7f to 5f, 10.5f to 7f),
-                Stock(food = 220, stone = 100, iron = 15),
-                tribute = Stock(food = 30, stone = 10),
+                Stock(food = 220, timber = 100, iron = 15),
+                tribute = Stock(food = 30, timber = 10),
                 mapX = 0.4f, mapY = 0.62f,
                 advice = "Trolls take a lot of beating. A wisp behind the brutes keeps them standing.",
                 mix = mapOf(Troop.Warden to 50, Troop.Archer to 30, wisp to 20),
             ),
             Target(
-                "causeway", "Stone causeway", "A walled causeway crosses the deep water. A relic lies in its gatehouse.", 4, "farmstead",
+                "causeway", "Stone causeway", "A walled causeway crosses the deep water. Iron is hoarded in its gatehouse.", 4, "farmstead",
                 walled(
                     5, 10,
                     listOf(
@@ -227,8 +232,8 @@ object Campaign {
                 ),
                 many(UnitKind.Guard, 6f to 8f, 10f to 8f, 8f to 6f, 8f to 10.2f) + many(UnitKind.Knight, 12f to 8f, 4.5f to 8f) +
                     many(UnitKind.Bowman, 6.5f to 6.5f, 9.5f to 9.8f),
-                Stock(stone = 160, iron = 30, relics = 1),
-                tribute = Stock(stone = 20, iron = 2),
+                Stock(timber = 160, iron = 30), prize = PRIZE,
+                tribute = Stock(timber = 20, iron = 2),
                 mapX = 0.56f, mapY = 0.8f,
                 advice = "Walls and two towers. Colossi take the towers while archers shoot over the wall.",
                 mix = mapOf(Troop.Warden to 30, Troop.Archer to 30, Troop.Rider to 30, wisp to 10),
@@ -241,8 +246,8 @@ object Campaign {
                 ),
                 many(UnitKind.Spider, 6.5f to 9.5f, 9.8f to 6.4f, 10f to 9.5f, 5.5f to 7.5f, 6.5f to 11f, 11.5f to 7.5f) +
                     many(UnitKind.Bats, 7f to 6f, 9.5f to 11f, 8f to 4.5f) + many(UnitKind.Bowman, 4.5f to 9f, 12f to 9f),
-                Stock(lore = 200, iron = 20, relics = 1),
-                tribute = Stock(lore = 15),
+                Stock(food = 200, iron = 20), prize = PRIZE,
+                tribute = Stock(food = 15),
                 mapX = 0.68f, mapY = 0.5f,
                 advice = "Webs slow everything that comes close. Archers and wisps, with a few brutes in front.",
                 mix = mapOf(Troop.Warden to 30, Troop.Archer to 50, wisp to 20),
@@ -259,8 +264,8 @@ object Campaign {
                 ),
                 many(UnitKind.Knight, 6.5f to 8f, 9.5f to 8f, 8f to 6.5f) + many(UnitKind.Guard, 6f to 10f, 10f to 6f, 2f to 8f) +
                     many(UnitKind.Bowman, 7f to 10f, 10f to 10f, 9f to 5.5f) + many(UnitKind.Bats, 6f to 6f, 10f to 10.5f),
-                Stock(food = 150, timber = 150, stone = 150, iron = 40),
-                tribute = Stock(food = 15, timber = 15, stone = 15, iron = 2),
+                Stock(food = 150, timber = 300, iron = 40),
+                tribute = Stock(food = 15, timber = 30, iron = 2),
                 mapX = 0.82f, mapY = 0.68f,
                 advice = "Champions sweep three troops at a blow. Keep the wisps close to the brutes and colossi on the towers.",
                 mix = mapOf(Troop.Warden to 30, Troop.Archer to 30, Troop.Rider to 20, wisp to 20),
@@ -278,8 +283,8 @@ object Campaign {
                 many(UnitKind.MireMother, 6f to 8f) + many(UnitKind.Knight, 5f to 6.5f) + many(UnitKind.Guard, 5f to 9.5f) +
                     many(UnitKind.Spider, 10f to 6.5f, 10f to 9.5f, 8f to 5.8f, 8f to 10.2f) +
                     many(UnitKind.Bats, 7f to 6f, 9f to 10.5f) + many(UnitKind.Bowman, 10.5f to 8f, 3f to 8f),
-                Stock(food = 200, timber = 200, stone = 200, iron = 80, relics = 1),
-                tribute = Stock(food = 15, timber = 15, stone = 15, lore = 15, iron = 3),
+                Stock(food = 200, timber = 400, iron = 80), prize = PRIZE,
+                tribute = Stock(food = 30, timber = 30, iron = 3),
                 mapX = 0.86f, mapY = 0.22f,
                 advice = "The Mire Mother spits web and calls up spiderlings while she lives, and champions guard her. Archers kill her from range; wisps keep the line up.",
                 mix = mapOf(Troop.Warden to 30, Troop.Archer to 40, Troop.Rider to 10, wisp to 20),
@@ -309,15 +314,15 @@ object Campaign {
     fun taken(s: GameState, t: Target): Boolean = !t.repeatable && t.id in s.taken
 
     /**
-     * What a battle with [r] pays at [t]: the destroyed share of the spoils, and the relic only
+     * What a battle with [r] pays at [t]: the destroyed share of the spoils, and the prize only
      * when the target is taken. A target already taken pays nothing; the camp pays [Target.again].
      */
     fun spoils(s: GameState, t: Target, r: BattleResult): Stock {
         if (taken(s, t)) return Stock()
         val won = (s.stars[t.id] ?: 0) > 0
         val base = if (t.repeatable && won) t.again else t.spoils
-        val relics = if (r.stars > 0 && !won) base.relics else 0
-        return base.share(r.destroyed) + Stock(relics = relics)
+        val prize = if (r.stars > 0 && !won) t.prize else 0
+        return base.share(r.destroyed) + Stock(iron = prize)
     }
 
     // Defence: raiders come for your own village.

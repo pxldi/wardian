@@ -148,6 +148,8 @@ object Rules {
     /** Work for a finished task step. */
     const val STEP_REWARD = 5
     const val FOCUS_FINISH_BONUS_PERCENT = 20
+    /** Work for keeping a timed habit inside its window, on top of its own resource. */
+    const val TIMED_WORK = 9
 
     /** Days kept in the 14 days before [day]. A miss dents it by one; it never drops to zero at once. */
     fun momentum(habit: Habit, day: LocalDate): Int =
@@ -218,12 +220,13 @@ object Actions {
 
     /**
      * Ticks a habit for [day] at the time [at]. A timed habit outside its window stays open: a missed
-     * window is a missed day, for momentum and the comeback bonus alike.
+     * window is a missed day, for momentum and the comeback bonus alike. One kept in its window pays
+     * [Rules.TIMED_WORK] work besides.
      */
     fun checkHabit(s: GameState, habitId: String, day: LocalDate, at: LocalTime? = null, now: Long? = null): GameState {
         val habit = s.habits.firstOrNull { it.id == habitId } ?: return s
         if (day in habit.doneOn || !Rules.canCheck(habit, at)) return s
-        val reward = Stock.of(habit.yields, Rules.habitReward(habit, day))
+        val reward = Stock.of(habit.yields, Rules.habitReward(habit, day)) + if (habit.window != null) Stock(work = Rules.TIMED_WORK) else Stock()
         val habits = s.habits.map { if (it.id == habitId) it.copy(doneOn = it.doneOn + day) else it }
         val kept = markActive(s, day).let { it.copy(store = it.store + reward, habits = habits) }
         return NightWatch.kept(Goals.kept(kept, habit, day, now), habit, day)
@@ -443,7 +446,7 @@ object Start {
         val hallX = (Village.SIZE - 3) / 2
         return GameState(
             buildings = listOf(Building(1, Kind.Hall, 1, hallX, hallX), Building(2, Kind.House, 1, hallX - 5, hallX)),
-            store = Stock(food = 80, timber = 120, stone = 40, work = 40),
+            store = Stock(food = 80, timber = 160, work = 40),
             army = mapOf(Troop.Warden to 4),
             nextId = 3,
         )

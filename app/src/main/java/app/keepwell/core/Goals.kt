@@ -24,7 +24,7 @@ data class GoalDays(val kept: Int = 0, val last: LocalDate? = null, val raised: 
 
 /**
  * Goal buildings. A goal's building stands as soon as a habit has the goal. Without a timed habit it
- * levels by itself with the days the goal is kept; with one it levels with embers from the trader
+ * levels by itself with the days the goal is kept; with one it is raised with work
  * instead, so a timed routine is part of the climb. The building keeps its level for good.
  */
 object Goals {
@@ -55,7 +55,7 @@ object Goals {
     /** Goals that a habit has now. A goal whose habits were all deleted keeps its building but gates nothing. */
     fun live(s: GameState): Set<Goal> = s.habits.mapNotNull { it.goal }.toSet()
 
-    /** True when a timed habit serves [g], so its building levels with embers. */
+    /** True when a timed habit serves [g], so its building is raised with work. */
     fun timed(s: GameState, g: Goal): Boolean = s.habits.any { it.goal == g && it.window != null }
 
     fun days(s: GameState, g: Goal): Int = s.goals[g]?.kept ?: 0
@@ -113,7 +113,7 @@ object Goals {
         return next
     }
 
-    /** Why [b], the building of [g], cannot go up a level by hand now, or null. Ember costs are checked apart. */
+    /** Why [b], the building of [g], cannot go up a level by hand now, or null. Costs are checked apart. */
     fun blockedUpgrade(s: GameState, b: Building, g: Goal): String? = when {
         b.level >= cap(s, g) -> "Take a harder version of its habit to raise it further"
         !timed(s, g) -> "Levels by itself at ${DAYS[b.level]} days kept (${days(s, g)} so far)"

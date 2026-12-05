@@ -59,7 +59,7 @@ class VillageTest {
         val hall = start.buildings.first { it.kind == Kind.Hall }
         assertNull("no room on the hall", Actions.build(start, Kind.House, hall.x, hall.z, t0))
         assertNull("too poor", Actions.build(start.copy(store = Stock()), Kind.House, o, o, t0))
-        assertNull("forge needs age II", Actions.build(start.copy(store = Stock(9999, 9999, 9999, 9999, 9999, 9, 9999)), Kind.Forge, o, o, t0))
+        assertNull("forge needs age II", Actions.build(start.copy(store = Stock(9999, 9999, 9999, 9999)), Kind.Forge, o, o, t0))
         assertNull("one house at Hearth 1, and the village starts with it", Actions.build(start, Kind.House, o, o, t0))
         val built = Actions.build(start, Kind.Farm, o, o, t0)!!
         assertEquals(start.store - Kind.Farm.levels[0].cost, built.store)
@@ -68,7 +68,7 @@ class VillageTest {
     }
 
     @Test fun theHallWaitsForActiveDays() {
-        val rich = start.copy(store = Stock(9999, 9999, 9999, 9999, 9999, 9, 9999))
+        val rich = start.copy(store = Stock(9999, 9999, 9999, 9999))
         val hall = rich.buildings.first { it.kind == Kind.Hall }
         assertNull(Actions.upgrade(rich, hall.id, t0))
         val need = Kind.Hall.levels[1].activeDays.toLong()
@@ -106,7 +106,7 @@ class VillageTest {
     }
 
     @Test fun buildersLimitWhatIsUnderWay() {
-        val rich = start.copy(store = Stock(9999, 9999, 9999, 9999, 9999, 9, 9999))
+        val rich = start.copy(store = Stock(9999, 9999, 9999, 9999))
         var s = Actions.build(rich, Kind.Camp, o, o, t0)!!
         s = Actions.build(s, Kind.Farm, o + 4, o, t0)!!
         assertEquals("All 2 builders are busy", Village.blockedBuild(s, Kind.Lumber))
@@ -114,7 +114,7 @@ class VillageTest {
     }
 
     @Test fun anUpgradingBuildingKeepsWorking() {
-        val rich = start.copy(store = Stock(9999, 9999, 9999, 9999, 9999, 9, 9999), activeDays = (0L until Kind.Hall.levels[1].activeDays.toLong()).map { day.minusDays(it) }.toSet())
+        val rich = start.copy(store = Stock(9999, 9999, 9999, 9999), activeDays = (0L until Kind.Hall.levels[1].activeDays.toLong()).map { day.minusDays(it) }.toSet())
         val farm = built(rich, Kind.Farm, o, o)
         val id = farm.buildings.first { it.kind == Kind.Farm }.id
         // A farm goes past level 1 only in the Town age, so the hall goes first.
@@ -169,13 +169,14 @@ class VillageTest {
         assertEquals("Needs workshop level 2", Actions.blockedTrain(camp, Troop.Rider))
     }
 
-    @Test fun aRaidPaysItsShareAndTheRelicOnlyOnTaking() {
+    @Test fun aRaidPaysItsShareAndThePrizeOnlyOnTaking() {
         val ford = Campaign.target("ford")!!
+        assertEquals(Campaign.PRIZE, ford.prize)
         val half = Campaign.spoils(start, ford, BattleResult(0.4f, false, emptyMap(), 0, 60))
-        assertEquals(0, half.relics)
-        assertEquals((ford.spoils.stone * 0.4f).toInt(), half.stone)
+        assertEquals((ford.spoils.iron * 0.4f).toInt(), half.iron)
+        assertEquals((ford.spoils.timber * 0.4f).toInt(), half.timber)
         val won = Campaign.spoils(start, ford, BattleResult(1f, true, emptyMap(), 0, 60))
-        assertEquals(1, won.relics)
+        assertEquals(ford.spoils.iron + ford.prize, won.iron)
         val after = Actions.settleRaid(start, "ford", BattleResult(1f, true, emptyMap(), 0, 60))
         assertTrue(Campaign.spoils(after, ford, BattleResult(1f, true, emptyMap(), 0, 60)).isEmpty)
     }
@@ -196,7 +197,7 @@ class VillageTest {
 
     @Test fun freeSpotsLeaveGrassBetweenBuildings() {
         var s = start
-        for (k in listOf(Kind.Camp, Kind.Camp, Kind.Farm, Kind.Lumber, Kind.Tower, Kind.Library, Kind.Quarry)) {
+        for (k in listOf(Kind.Camp, Kind.Camp, Kind.Farm, Kind.Lumber, Kind.Tower, Kind.Farm, Kind.Lumber)) {
             val (x, z) = Village.freeSpot(s, k)!!
             assertTrue("$k at $x,$z has grass round it", Village.roomy(s, k.size, x, z))
             s = s.copy(buildings = s.buildings + Building(s.nextId, k, 1, x, z), nextId = s.nextId + 1)

@@ -8,7 +8,7 @@
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/pxldi/keepwell"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
 </p>
 
-Keepwell turns habits, task steps and focus sessions into the resources of a small village. You build farms, houses, a library and towers, train troops and lead them against the bandits, forts and towns on the campaign map. The hearth's level sets what you can build, and each level has a name: Spark, Kindling, Ember.
+Keepwell turns habits, task steps and focus sessions into the resources of a small village. You build farms, lumber camps, houses and towers, train troops and lead them against the bandits, forts and towns on the campaign map. The hearth's level sets what you can build, and each level has a name: Spark, Kindling, Ember.
 
 <p align="center">
 <img src="docs/screenshots/village.png" width="200" alt="A village at Hearth 3, with the hall, houses, farms and a forge">
@@ -19,11 +19,11 @@ Keepwell turns habits, task steps and focus sessions into the resources of a sma
 
 ## How it plays
 
-- **Habits bring in resources.** Each habit brings in food, timber, stone or lore when you tick it. A day counts only when the habit itself is done.
+- **Habits bring in resources.** Each habit brings in food or timber when you tick it. A day counts only when the habit itself is done.
 - **Focus pays your builders.** Each minute of a focus session is one work, and finishing adds 20%. Every building needs work. Building takes real time, from 5 minutes for a farm to 8 hours for the hearth, and builders work 5 times faster while a session runs. Locking the phone is fine; switching to another app ends the session early at half the work.
 - **Starting pays.** The big button shows only the next step of your current task ("Open the envelope", not "Do taxes"). Pressing "just 2 minutes" pays work before you have done anything.
 - **Buildings yield on days you show up.** Farms, lumber camps, quarries and the library pay out on every active day.
-- **War is yours to start.** The campaign map has seven places, from a wolf den to the old capital. You pick a target, drop your troops on the field and watch them fight. Iron and relics only come from war, and a place you take sends tribute every active day.
+- **War is yours to start.** The campaign map has seven places, from a wolf den to the old capital. You pick a target, drop your troops on the field and watch them fight. Iron only comes from war, and a place you take sends tribute every active day.
 - **Defend when you like.** Raiders come in three waves for your hall. Your troops and towers hold it. Whatever they break is repaired the moment the fight ends, win or lose.
 
 Your village is never lost: a defence repairs everything. Troops you send into an attack are spent, win or lose, and the ones you keep back stay in camp. A missed day lowers your momentum by one point, and the first habit after a miss pays a comeback bonus.

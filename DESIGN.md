@@ -33,11 +33,8 @@ colors:
   live-text: "#b4441a"
   fill-food: "#f6d36a"
   fill-timber: "#d39a63"
-  fill-stone: "#d9dcd5"
-  fill-lore: "#9fd0f6"
   fill-work: "#a7d65a"
   fill-iron: "#dfe5ea"
-  fill-embers: "#ffc46a"
 typography:
   hero:
     fontFamily: "Grenze Gotisch"
@@ -191,7 +188,7 @@ The mood is a sunny strategy board seen from above, framed like a board game box
 - **Live text #b4441a** is for time left in an open window.
 
 ### Resources
-Each resource has one icon and one bar fill (`KwFill`), used everywhere it appears: food #f6d36a, timber #d39a63, stone #d9dcd5, lore #9fd0f6, work #a7d65a, iron #dfe5ea, embers #ffc46a. Relics have an icon and no bar.
+There are four, as in Clash of Clans: timber (its gold), food (its elixir), iron (its dark elixir) and work (its gems). Each has one icon and one bar fill (`KwFill`), used everywhere it appears: food #f6d36a, timber #d39a63, work #a7d65a, iron #dfe5ea. The kit still holds the stone, lore, relic and ember icons and fills from before save version 6; the game no longer uses them.
 
 ### World
 Grass with a lighter checker, dirt paths, warm roofs (orange, red, blue by building). One sun from the upper left, so the two visible walls of every building differ in shade. A placement ghost's footprint is #b8d534 where it fits and #ff7a59 where something is in the way; a selected building's is #e8d9b0.
@@ -214,7 +211,7 @@ Grenze Gotisch never carries anything a player must read quickly. Section labels
 - A screen has three layers: the world, the mist, the kit. `Mist` darkens the top 190 dp and the bottom 260 dp of a scene so the HUD reads on bright grass and cloud.
 - There is no tab bar. The village HUD follows a base builder's layout:
   - Top left: the profile badge (the Hearth's flame in a bronze medallion, its level on a gold coin, the Hearth's name on a crimson banner). Event trays stack under it.
-  - Top right: storage bars for the currencies this screen can spend. The village shows food, timber, stone, lore and work, plus embers once there are some or a timed habit can bring them. The trader shows food, work and embers. A goal building shows embers alone. The Battle sheet shows food, timber and iron. The Today sheet and the editor show none.
+  - Top right: storage bars for the currencies this screen can spend. The village shows food, timber and work, plus iron once there is some. The trader shows food, timber and iron. A goal building shows work alone. The Battle sheet shows food, timber and iron. The Today sheet and the editor show none.
   - Bottom corners: the Battle tile (crimson, with an orange pip while today's defence still pays) and the Build tile (gold).
   - Between them: the Today chip (a wax seal per habit) over the ember start pill.
   - Above that row: the Army chip and the builders chip.
@@ -252,10 +249,10 @@ The glowing ember pill in the middle of the village: a small-caps kicker ("Begin
 A row card has a leading slot (wax seal, medal, thumbnail, icon), a title over a detail line, and a trailing amount, cost or button. A tap does the row's action; a long press opens the editor where there is one. A habit row leads with a `WaxSeal`: an open dashed slot, a crimson kept seal, a faint missed slot, or today's slot ringed in ember.
 
 ### Timed Habit
-A timed habit whose window is open leads the Today list on a live card: a timer medal, the name, "Open 06:45 to 07:15 · 27 min left", its reward and the embers it brings, an ember Keep it now button, and a line that opens the trader while his cart is here. A closed window fades its row.
+A timed habit whose window is open leads the Today list on a live card: a timer medal, the name, "Open 06:45 to 07:15 · 27 min left", its reward and the work it brings, an ember Keep it now button, and a line that opens the trader while his cart is here. A closed window fades its row.
 
 ### Event Trays
-Dark smoke tablets under the profile, each with a gold icon disc, a title and one short line ("Trader · 3 embers for sale", "Raiders · Up to 8 iron", "Ready for more · Stretch"). The copy stays short because the storage bars sit beside them. A tap opens what the tray offers.
+Dark smoke tablets under the profile, each with a gold icon disc, a title and one short line ("Trader · A sack of iron", "Raiders · Up to 8 iron", "Ready for more · Stretch"). The copy stays short because the storage bars sit beside them. A tap opens what the tray offers.
 
 ### Goal Buildings
 The bell tower, training yard, scriptorium and standing stone share one sheet: the building in a brass medal with its level coin, what it does now, the last seven days of its goal as wax seals, progress to the next level as a labelled bar in embers or in days kept, the cap until a harder version is taken, and the Hearth's need.
@@ -317,6 +314,6 @@ A bronze lantern with a three-tongue flame on a teal night, rendered in Blender 
 - `BuildingCard` holds one cost. Most buildings cost two or three things, so the Build sheet uses its own row.
 - Kit rows have no long press and no semantics. The screens wrap them.
 - `KwFill` has no relic fill.
-- The building icons are still stand-ins from the kit's render set (`tools/ui/icons3d`), not renders of the game's models. The farm shows food, the library shows lore, the standing stone and the watermill share the menhir, and the barracks and the training yard share the yard.
+- The building icons are still stand-ins from the kit's render set (`tools/ui/icons3d`), not renders of the game's models. The farm shows food, the standing stone and the watermill share the menhir, and the barracks and the training yard share the yard.
 - No troop portraits except the wisp. Every other troop shows the army helmet.
 - The screenshot goldens use the serif fallback, because Robolectric cannot reach the font provider.

@@ -9,40 +9,30 @@ import java.time.LocalTime
 
 /** What the trader sold on [day]. Only the last day anyone traded is kept, so the save stays small. */
 @Serializable
-data class Trade(val day: LocalDate? = null, val embers: Int = 0, val offer: Boolean = false)
+data class Trade(val day: LocalDate? = null, val offer: Boolean = false)
 
 /**
- * The trader's offer besides embers. One a day, by date, so every owner sees the same rotation and a
+ * The trader's offer. One a day, by date, so every owner sees the same rotation and a
  * test can name the day. Not saved by name: only whether today's was bought.
  */
 enum class Offer(val label: String, val blurb: String, val cost: Stock) {
     Brute("A clay brute", "One clay brute, ready in camp", Stock(food = 4)),
     BuildersHour("A builder's hour", "The site nearest to done moves an hour on", Stock(food = 20, timber = 10)),
-    Iron("A sack of iron", "5 iron", Stock(stone = 40)),
-    Books("Old books", "20 lore", Stock(timber = 30)),
+    Iron("A sack of iron", "5 iron", Stock(timber = 40)),
+    Grain("A cart of grain", "20 food", Stock(timber = 30)),
 }
 
 /**
  * The trader's cart stands by the Hearth while a timed habit's window is open, and a little after so
- * a tick in the last minute still gets its trade. He sells embers, found nowhere else, but only to an
- * owner who kept a timed habit in its window that day: opening the app in the window is not enough.
+ * a tick in the last minute still gets its trade. He has one offer a day. Keeping a timed habit in its
+ * window pays [Rules.TIMED_WORK] work on its own ([Actions.checkHabit]); the trader once sold embers
+ * for it, and save version 6 turned those into work.
  */
 object Trader {
     const val MODEL = "trader_cart"
 
     /** Minutes the cart stays after a window closes. */
     const val STAYS = 20
-
-    /** Embers on sale for each timed habit kept in its window that day. */
-    const val EMBERS_PER_HABIT = 3
-
-    /** An ember costs this much food, or [EMBER_WORK] instead: the owner picks. Both provisional. */
-    val EMBER_PRICE = Stock(food = 5)
-
-    /** The price in work, the builders' pay, for an owner who focuses more than they farm. */
-    val EMBER_WORK = Stock(work = 3)
-
-    val EMBER_PRICES = listOf(EMBER_PRICE, EMBER_WORK)
 
     private fun minute(t: LocalTime) = t.hour * 60 + t.minute
 
@@ -55,34 +45,7 @@ object Trader {
     /** What was sold on [day] so far. */
     fun sold(s: GameState, day: LocalDate): Trade = if (s.trade.day == day) s.trade else Trade(day)
 
-    /** Embers the trader brought for [day]: a few for each timed habit kept. */
-    fun embersFor(s: GameState, day: LocalDate): Int = EMBERS_PER_HABIT * s.habits.count { it.window != null && day in it.doneOn }
-
-    fun embersLeft(s: GameState, day: LocalDate): Int = (embersFor(s, day) - sold(s, day).embers).coerceAtLeast(0)
-
     fun offer(day: LocalDate): Offer = Offer.entries[Math.floorMod(day.toEpochDay(), Offer.entries.size.toLong()).toInt()]
-
-    /** Why no ember can be bought now at [price], or null. */
-    fun blockedEmbers(s: GameState, day: LocalDate, at: LocalTime, price: Stock = EMBER_PRICE): String? {
-        val open = s.habits.firstOrNull { it.window != null && day !in it.doneOn && it.window.contains(at) }
-        return when {
-            !here(s, at) -> "The trader has moved on. He comes with your timed habits."
-            embersFor(s, day) == 0 -> if (open != null) "Keep ${open.name} and he sells you embers" else "He sells embers to those who keep a timed habit"
-            embersLeft(s, day) == 0 -> if (open != null) "Keep ${open.name} for more embers" else "No more embers today"
-            price !in EMBER_PRICES -> "He does not sell at that price"
-            !s.store.covers(price) -> "Not enough ${if (price.work > 0) "work" else "food"} for an ember"
-            else -> null
-        }
-    }
-
-    /** Buys up to [n] embers at [price], as many as are left and affordable. Null when none can be bought. */
-    fun buyEmbers(s: GameState, day: LocalDate, at: LocalTime, n: Int = 1, price: Stock = EMBER_PRICE): GameState? {
-        if (blockedEmbers(s, day, at, price) != null) return null
-        var count = 0
-        while (count < minOf(n, embersLeft(s, day)) && s.store.covers(price * (count + 1))) count++
-        val t = sold(s, day)
-        return s.copy(store = s.store - price * count + Stock(embers = count), trade = t.copy(embers = t.embers + count))
-    }
 
     /** Why today's offer cannot be bought now, or null. */
     fun blockedOffer(s: GameState, day: LocalDate, at: LocalTime): String? {
@@ -105,7 +68,7 @@ object Trader {
         return when (o) {
             Offer.Brute -> paid.copy(army = paid.army + (Troop.Warden to (paid.army[Troop.Warden] ?: 0) + 1))
             Offer.Iron -> paid.copy(store = paid.store + Stock(iron = 5))
-            Offer.Books -> paid.copy(store = paid.store + Stock(lore = 20))
+            Offer.Grain -> paid.copy(store = paid.store + Stock(food = 20))
             Offer.BuildersHour -> Actions.hurry(Actions.advance(paid, now), HOUR)
         }
     }

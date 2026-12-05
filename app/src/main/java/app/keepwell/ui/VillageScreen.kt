@@ -48,6 +48,7 @@ import app.keepwell.core.Nudges
 import app.keepwell.core.Kind
 import app.keepwell.core.Offer
 import app.keepwell.core.Res
+import app.keepwell.core.Rules
 import app.keepwell.core.Trader
 import app.keepwell.core.Troop
 import app.keepwell.core.Village
@@ -137,19 +138,18 @@ fun VillageScreen(vm: GameUi, overlays: Overlays, onArmy: () -> Unit, onFocus: (
 }
 
 /**
- * The resources the village HUD shows. The Today sheet spends nothing, so it shows none. Embers show
- * once there are some or a timed habit can bring them, so an owner without one never meets them.
+ * The resources the village HUD shows. The Today sheet spends nothing, so it shows none. Iron shows
+ * once there is some, so a new owner meets it with their first raid.
  */
 private fun hudKeys(vm: GameUi, o: Overlays): List<Res> {
     val s = vm.state
     val goal = s.buildings.firstOrNull { it.id == vm.selected }?.let { Goals.goalOf(it.kind) } != null
-    val embers = s.store.embers > 0 || s.habits.any { it.window != null }
     return when {
         o.today || o.editing != null -> emptyList()
-        o.trading -> listOf(Res.Food, Res.Work, Res.Embers)
-        goal -> listOf(Res.Embers)
+        o.trading -> listOf(Res.Food, Res.Timber, Res.Iron)
+        goal -> listOf(Res.Work)
         o.battle -> listOf(Res.Food, Res.Timber, Res.Iron)
-        else -> listOf(Res.Food, Res.Timber, Res.Stone, Res.Lore, Res.Work) + if (embers) listOf(Res.Embers) else emptyList()
+        else -> listOf(Res.Food, Res.Timber) + (if (s.store.iron > 0) listOf(Res.Iron) else emptyList()) + Res.Work
     }
 }
 
@@ -200,12 +200,11 @@ fun VillageHud(vm: GameUi, overlays: Overlays, onArmy: () -> Unit, onFocus: () -
                 )
             }
             traderUntil(s, vm.timeOfDay)?.let { until ->
-                val left = Trader.embersLeft(s, vm.today)
                 Spacer(Modifier.height(10.dp))
                 // Always open: a tap goes to the trader, so the tray never hides what it says.
                 EventTray(
                     KwIcon.Trader, "Trader",
-                    if (left > 0) "$left embers for sale" else "Until ${clockText(until)}",
+                    if (!Trader.sold(s, vm.today).offer) Trader.offer(vm.today).label else "Until ${clockText(until)}",
                     expanded = true, onToggle = { overlays.trading = true },
                     modifier = Modifier.semantics { role = Role.Button; contentDescription = "Open the trader" },
                 )
@@ -676,7 +675,7 @@ private fun nextEffect(b: Building): String? {
 
 /**
  * A goal building: what it does, the last seven days of its goal, and how it reaches the next level.
- * Without a timed habit it levels by days kept; with one it is raised with embers from the trader.
+ * Without a timed habit it levels by days kept; with one it is raised with work.
  */
 @Composable
 private fun GoalSheet(vm: GameUi, b: Building, g: Goal, visible: Boolean, onClose: () -> Unit, onTrader: () -> Unit) {
@@ -695,7 +694,7 @@ private fun GoalSheet(vm: GameUi, b: Building, g: Goal, visible: Boolean, onClos
                 if (moveInFoot) KwButton("Move", { vm.beginMove(b.id) }, Modifier.weight(1f), tone = ButtonTone.Gold)
                 if (raise) {
                     val ok = Village.blockedUpgrade(s, b) == null && s.store.covers(next.cost)
-                    ActButton("Raise", { vm.upgrade(b.id); onClose() }, Modifier.weight(1.3f), enabled = ok, costIcon = KwIcon.Embers, cost = "${next.cost.embers}")
+                    ActButton("Raise", { vm.upgrade(b.id); onClose() }, Modifier.weight(1.3f), enabled = ok, costIcon = KwIcon.Work, cost = "${next.cost.work}")
                 }
                 if (trader) KwButton("Trader", { onClose(); onTrader() }, Modifier.weight(1f), tone = ButtonTone.Gold, icon = KwIcon.Trader)
             }
@@ -726,21 +725,21 @@ private fun GoalSheet(vm: GameUi, b: Building, g: Goal, visible: Boolean, onClos
             TapRow(null) {
                 Column(Modifier.weight(1f)) {
                     if (timed) {
-                        val need = next.cost.embers
-                        LabeledProgressBar((s.store.embers.toFloat() / need).coerceIn(0f, 1f), "${minOf(s.store.embers, need)} of $need")
+                        val need = next.cost.work
+                        LabeledProgressBar((s.store.work.toFloat() / need).coerceIn(0f, 1f), "${minOf(s.store.work, need)} of $need work", fill = KwFill.Work)
                     } else {
                         val need = Goals.DAYS[b.level]
                         LabeledProgressBar((Goals.days(s, g).toFloat() / need).coerceIn(0f, 1f), "${minOf(Goals.days(s, g), need)} of $need days", fill = KwFill.Work)
                     }
                     Note(goalNext(g, b), Modifier.padding(top = 6.dp), small = true)
                 }
-                KwIconImage(if (timed) KwIcon.Embers else KwIcon.Day, 34.dp)
+                KwIconImage(if (timed) KwIcon.Work else KwIcon.Day, 34.dp)
             }
             Note(
                 when {
                     g !in Goals.live(s) -> "No habit has this goal now, so it stays as it is."
-                    timed -> "A timed habit serves it, so it is raised with embers from the trader."
-                    else -> "It levels by itself with the days its goal is kept. A timed habit would raise it with embers instead."
+                    timed -> "A timed habit serves it, so it is raised with work."
+                    else -> "It levels by itself with the days its goal is kept. A timed habit would raise it with work instead."
                 },
                 Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp), small = true,
             )
@@ -782,7 +781,7 @@ private fun GoalSheet(vm: GameUi, b: Building, g: Goal, visible: Boolean, onClos
 private fun goalNow(g: Goal, level: Int): String = when (g) {
     Goal.Sleep -> "Rings when you keep the habit. Builders work ${times(Goals.BELL_SPEED[level - 1])} as fast for an hour after."
     Goal.Exercise -> "Your troops have ${percent(Goals.TOUGHNESS[level - 1] - 1f)} more health."
-    Goal.Study -> "Copies ${Kind.Scriptorium.levels[level - 1].yields.lore} lore on every day you show up."
+    Goal.Study -> "Its garden yields ${Kind.Scriptorium.levels[level - 1].yields.food} food on every day you show up."
     Goal.Other -> "Everything the village yields grows by ${percent(Goals.BOOST[level - 1])}."
 }
 
@@ -790,14 +789,14 @@ private fun goalNow(g: Goal, level: Int): String = when (g) {
 private fun goalNext(g: Goal, b: Building): String = when (g) {
     Goal.Sleep -> "The bell speeds builders ${times(Goals.BELL_SPEED[b.level])} after it rings."
     Goal.Exercise -> "Troops get ${percent(Goals.TOUGHNESS[b.level] - 1f)} more health."
-    Goal.Study -> "It copies ${b.kind.levels[b.level].yields.lore} lore a day."
+    Goal.Study -> "Its garden yields ${b.kind.levels[b.level].yields.food} food a day."
     Goal.Other -> "Yields grow by ${percent(Goals.BOOST[b.level])}."
 }
 
 /** "2×" or "2.5×". */
 private fun times(f: Float) = (if (f % 1f == 0f) "${f.toInt()}" else "$f") + "×"
 
-/** The trader's cart: embers for an owner who kept a timed habit in its window, and one offer a day. */
+/** The trader's cart, which comes with the timed habits: one offer a day. */
 @Composable
 fun TraderSheet(vm: GameUi, visible: Boolean, onClose: () -> Unit) {
     val s = vm.state
@@ -810,27 +809,6 @@ fun TraderSheet(vm: GameUi, visible: Boolean, onClose: () -> Unit) {
                 traderUntil(s, at)?.let { "Here until ${clockText(it)}" } ?: "Gone for today",
                 "The cart comes while a timed habit's window is open.", Modifier.weight(1f), large = true,
             )
-        }
-        val left = Trader.embersLeft(s, day)
-        SectionLabel("Embers · $left left today")
-        Trader.blockedEmbers(s, day, at)?.takeIf { left == 0 || !Trader.here(s, at) }?.let { Warning(it, Modifier.padding(start = 4.dp, bottom = 6.dp)) }
-        // One card per price, so the owner pays in food or in work.
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            for (price in Trader.EMBER_PRICES) {
-                val can = Trader.blockedEmbers(s, day, at, price) == null
-                val (r, n) = price.parts.first()
-                Column(
-                    Modifier.weight(1f).rowCard().padding(10.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    KwIconImage(KwIcon.Embers, 44.dp)
-                    BasicText("Pay in ${r.label}", style = Kw.type.title.copy(color = KwColors.Ink))
-                    ActButton("Buy 1", { vm.buyEmbers(1, price) }, Modifier.fillMaxWidth(), tone = ButtonTone.Gold, size = ButtonSize.Small, enabled = can, costIcon = r.icon, cost = "$n")
-                    // As many as are left and the store covers, so the price shown is the price paid.
-                    val most = minOf(left, s.store[r] / n)
-                    if (most > 1) ActButton("Buy $most", { vm.buyEmbers(most, price) }, Modifier.fillMaxWidth(), tone = ButtonTone.Gold, size = ButtonSize.Small, enabled = can, costIcon = r.icon, cost = "${n * most}")
-                }
-            }
         }
         SectionLabel("Today only")
         val o = Trader.offer(day)
@@ -846,7 +824,7 @@ fun TraderSheet(vm: GameUi, visible: Boolean, onClose: () -> Unit) {
         blocked?.let { Warning(it, Modifier.padding(top = 6.dp, start = 4.dp)) }
         Row(Modifier.padding(top = 14.dp, start = 4.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KwIconImage(KwIcon.Info, 22.dp)
-            Note("Only the trader has embers. They raise goal buildings like the bell tower.", small = true)
+            Note("Keeping a timed habit in its window pays ${Rules.TIMED_WORK} work. The trader brings a new offer each day.", small = true)
         }
     }
 }
@@ -856,10 +834,10 @@ private val Offer.icon: KwIcon
         Offer.Brute -> KwIcon.Army
         Offer.BuildersHour -> KwIcon.Builder
         Offer.Iron -> KwIcon.Iron
-        Offer.Books -> KwIcon.Lore
+        Offer.Grain -> KwIcon.Food
     }
 
-/** The harder version the game suggests: yes pays embers and lets the goal building grow; no costs nothing. */
+/** The harder version the game suggests: yes pays work and lets the goal building grow; no costs nothing. */
 @Composable
 fun GrowthSheet(vm: GameUi, visible: Boolean, onEdit: (Draft) -> Unit, onClose: () -> Unit) {
     val g = vm.suggestion
@@ -888,7 +866,7 @@ fun GrowthSheet(vm: GameUi, visible: Boolean, onEdit: (Draft) -> Unit, onClose: 
         TapRow(null) {
             Medal(h.yields.icon)
             RowText(g.text, h.name, Modifier.weight(1f))
-            Amount(KwIcon.Embers, "+${Growth.EMBERS}")
+            Amount(KwIcon.Work, "+${Growth.WORK}")
         }
         val goal = h.goal
         if (goal != null) Note(

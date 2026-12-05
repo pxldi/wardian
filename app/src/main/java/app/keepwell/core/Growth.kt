@@ -7,15 +7,15 @@ data class Suggestion(val habitId: String, val text: String, val next: Habit?)
 
 /**
  * Habit growth. After about three good weeks the game suggests a harder version: 1 page becomes 5,
- * a wake-up 15 minutes earlier, one more day a week. Yes pays embers and raises the goal building's
+ * a wake-up 15 minutes earlier, one more day a week. Yes pays work and raises the goal building's
  * cap; no costs nothing, and the next suggestion waits another three weeks either way.
  */
 object Growth {
     /** The days looked back on. */
     const val WEEKS_DAYS = 21
 
-    /** Embers for taking a harder version. */
-    const val EMBERS = 10
+    /** Work for taking a harder version. */
+    const val WORK = 30
 
     /** Minutes a timed sleep habit moves earlier. */
     const val EARLIER = 15L
@@ -66,11 +66,11 @@ object Growth {
         return text.replaceRange(m.range, "$up${m.groupValues[2]}$plural")
     }
 
-    /** The owner took [next], a harder version of habit [id]: embers, and its goal building may go a level higher. */
+    /** The owner took [next], a harder version of habit [id]: work, and its goal building may go a level higher. */
     fun accept(s: GameState, id: String, day: LocalDate, next: Habit): GameState {
         val old = s.habits.firstOrNull { it.id == id } ?: return s
         val grown = next.copy(id = id, doneOn = old.doneOn, grown = old.grown + 1, askedOn = day, name = next.name.trim(), window = next.window?.fitted())
-        var after = s.copy(habits = s.habits.map { if (it.id == id) grown else it }, store = s.store + Stock(embers = EMBERS))
+        var after = s.copy(habits = s.habits.map { if (it.id == id) grown else it }, store = s.store + Stock(work = WORK))
         val g = grown.goal
         if (g != null) {
             val d = after.goals[g] ?: GoalDays()

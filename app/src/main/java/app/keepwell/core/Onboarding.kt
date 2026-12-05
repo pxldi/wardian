@@ -57,11 +57,11 @@ sealed interface FightStage {
  */
 object Onboarding {
     val STARTERS = listOf(
-        Starter("Wake up", Res.Stone, Goal.Sleep),
+        Starter("Wake up", Res.Timber, Goal.Sleep),
         Starter("Walk", Res.Timber, Goal.Exercise),
         Starter("Cook", Res.Food, Goal.Other),
-        Starter("Read", Res.Lore, Goal.Study),
-        Starter("Stretch", Res.Stone, Goal.Exercise),
+        Starter("Read", Res.Food, Goal.Study),
+        Starter("Stretch", Res.Timber, Goal.Exercise),
     )
 
     /** The building the tour builds: the workshop, because the fight after it needs troops. */

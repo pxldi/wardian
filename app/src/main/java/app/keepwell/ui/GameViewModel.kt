@@ -221,7 +221,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         message = "${habit.name}: +$reward ${habit.yields.label}" + when {
             grown != null -> ". The ${grown.kind.label.lowercase()} reaches level ${grown.level}."
             habit.goal == Goal.Sleep && state.bellAt != before.bellAt -> ". The bell rings: builders work faster for an hour."
-            w != null -> ". The trader has embers for you."
+            w != null -> ", +${Rules.TIMED_WORK} work for keeping it in its window."
             else -> ""
         }
     }
@@ -251,7 +251,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         val before = state
         update(Growth.accept(state, id, today, next))
         val goal = next.goal
-        message = "${next.name.trim()}: +${Growth.EMBERS} embers" +
+        message = "${next.name.trim()}: +${Growth.WORK} work" +
             if (goal != null && Goals.cap(state, goal) > Goals.cap(before, goal)) ". The ${goal.kind.label.lowercase()} can grow a level higher." else ""
     }
 
@@ -259,15 +259,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         val id = suggestion?.habitId ?: return
         update(Growth.decline(state, id, today))
         message = "Kept as it is. Nothing lost."
-    }
-
-    override fun buyEmbers(n: Int, price: Stock) {
-        val at = LocalTime.now()
-        Trader.blockedEmbers(state, today, at, price)?.let { fail(it); return }
-        val before = state.store.embers
-        update(Trader.buyEmbers(state, today, at, n, price) ?: return)
-        message = "+${state.store.embers - before} embers"
-        Audio.play(Sfx.Coins)
     }
 
     override fun buyOffer() {
@@ -652,7 +643,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
 
     override fun debugGrant() {
         val finished = state.sites.size
-        update(Actions.finishAll(state.copy(store = state.store + Stock(500, 500, 500, 300, 100, 1, 300)), System.currentTimeMillis()))
+        update(Actions.finishAll(state.copy(store = state.store + Stock(food = 800, timber = 1000, iron = 125, work = 300)), System.currentTimeMillis()))
         message = "Granted a pile of everything" + if (finished > 0) " and finished $finished buildings" else ""
     }
 
@@ -677,7 +668,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         update(
             state.copy(
                 habits = state.habits + listOf(
-                    Habit("read", "Read", doneOn = past(1, 2, 3, 5), yields = Res.Lore),
+                    Habit("read", "Read", doneOn = past(1, 2, 3, 5), yields = Res.Food),
                     Habit("run", "Run", Schedule.TimesPerWeek(3), doneOn = past(2), yields = Res.Food),
                     Habit("stretch", "Stretch", doneOn = past(1, 3), yields = Res.Timber),
                 ).filter { h -> state.habits.none { it.id == h.id } },
