@@ -67,8 +67,9 @@ Clans does: timber builds (its gold), food feeds the army and pays for the Heart
 elixir), iron comes from war (its dark elixir), and embers come from focus, task steps and timed
 habits (its gems). Stone became timber, lore food and each relic 25 iron. Work became embers one for
 one, and each old ember 3 new ones, the work the trader charged for one. The quarry became a lumber camp and the library a farm, so the lumber
-camp and farm allow as many as the two did together. Habits yield food or timber. A place that paid
-a relic now pays a 25 iron prize the first time it falls. The trader no longer sells embers: a timed
+camp and farm allow as many as the two did together. Habits yield food or timber. Places that paid a
+relic on taking pay only their spoils: iron pays for research, so a relic's worth of iron on top
+sped the campaign up by about five days. The trader no longer sells embers: a timed
 habit kept in its window pays 9 embers on the spot, and goal buildings are raised with 36, then 90
 embers. A harder version pays 30. Older saves are converted on load and lose nothing. The notes
 below keep the names of the time they were written in.

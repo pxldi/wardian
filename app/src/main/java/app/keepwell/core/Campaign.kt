@@ -14,8 +14,6 @@ data class Target(
     val sites: List<Site>,
     val posts: List<Post>,
     val spoils: Stock,
-    /** Iron paid in full, on top of [spoils], the first time the place falls. Older versions paid a relic. */
-    val prize: Int = 0,
     val tribute: Stock = Stock(),
     val repeatable: Boolean = false,
     val again: Stock = Stock(),
@@ -31,12 +29,6 @@ data class Target(
 )
 
 object Campaign {
-    /**
-     * The iron a place's prize is worth. Less than a stored relic converts to ([Save.RELIC_IRON]):
-     * relics could not pay for research and iron can, so a full relic's worth sped the campaign up.
-     */
-    const val PRIZE = 10
-
     private fun hut(x: Float, z: Float) = Site("hut", x, z, 2, 150, label = "Hut")
     private fun tent(x: Float, z: Float) = Site("tent", x, z, 2, 110, label = "Tent")
     private fun palisade(x: Float, z: Float, dmg: Int = 10) = Site("watchtower", x, z, 1, 150, damage = dmg, range = 5f, label = "Watchtower")
@@ -100,7 +92,7 @@ object Campaign {
                 hut(5f, 6f), hut(11f, 10f), tower(4.5f, 10.5f, 24), tower(4.5f, 4f, 24), store(10.5f, 5.5f),
             ),
             many(UnitKind.Guard, 7f to 10f, 10f to 8f, 6.5f to 7.5f, 9f to 6f, 5.5f to 8.5f) + many(UnitKind.Bowman, 8f to 10.5f, 10.5f to 7.5f, 6f to 5f),
-            Stock(timber = 120, iron = 15), prize = PRIZE,
+            Stock(timber = 120, iron = 15),
             tribute = Stock(food = 20, timber = 15),
             mapX = 0.62f, mapY = 0.78f,
             advice = "The ford tower hits hard. Moss colossi go for towers first.",
@@ -117,7 +109,7 @@ object Campaign {
             ),
             many(UnitKind.Guard, 6f to 8f, 10f to 8f, 8f to 6f, 8f to 10.2f, 12f to 8f, 4.5f to 8f) +
                 many(UnitKind.Bowman, 6.5f to 6.5f, 9.5f to 9.8f, 9.6f to 6.2f) + many(UnitKind.Bats, 7f to 9.5f, 9f to 7f),
-            Stock(food = 60, iron = 30), prize = PRIZE,
+            Stock(food = 60, iron = 30),
             tribute = Stock(food = 25, timber = 10),
             mapX = 0.7f, mapY = 0.5f,
             advice = "Walls ring the fort and bats roost in it. Archers shoot over the walls and bring the bats down while brutes break through.",
@@ -132,7 +124,7 @@ object Campaign {
             many(UnitKind.Knight, 6.5f to 9.5f, 9.8f to 6.4f, 10f to 9.5f, 5.5f to 7.5f, 6.5f to 11f) +
                 many(UnitKind.Bowman, 7f to 6f, 9.5f to 11f, 6f to 8.2f, 7.5f to 10.5f) +
                 many(UnitKind.Spider, 4.5f to 6.5f, 4.5f to 10f, 9f to 4.5f),
-            Stock(food = 120, iron = 20), prize = PRIZE,
+            Stock(food = 120, iron = 20),
             tribute = Stock(food = 30),
             mapX = 0.56f, mapY = 0.22f,
             advice = "Champions hit hard up close and spiders web whoever comes near. Keep archers behind a line of brutes.",
@@ -152,7 +144,7 @@ object Campaign {
                 many(UnitKind.Knight, 10f to 6.5f, 10f to 9.5f) +
                 many(UnitKind.Guard, 8f to 6f, 8f to 10f, 10f to 8f, 3f to 8f, 13f to 8f) +
                 many(UnitKind.Bowman, 7f to 5.5f, 9f to 10.5f, 10.5f to 9f),
-            Stock(food = 150, timber = 300, iron = 60), prize = PRIZE,
+            Stock(food = 150, timber = 300, iron = 60),
             tribute = Stock(food = 20, timber = 20, iron = 2),
             mapX = 0.84f, mapY = 0.2f,
             advice = "The Blight King's fog slows everyone near him. Archers can shoot him from outside it; colossi take the towers.",
@@ -235,7 +227,7 @@ object Campaign {
                 ),
                 many(UnitKind.Guard, 6f to 8f, 10f to 8f, 8f to 6f, 8f to 10.2f) + many(UnitKind.Knight, 12f to 8f, 4.5f to 8f) +
                     many(UnitKind.Bowman, 6.5f to 6.5f, 9.5f to 9.8f),
-                Stock(timber = 160, iron = 30), prize = PRIZE,
+                Stock(timber = 160, iron = 30),
                 tribute = Stock(timber = 20, iron = 2),
                 mapX = 0.56f, mapY = 0.8f,
                 advice = "Walls and two towers. Colossi take the towers while archers shoot over the wall.",
@@ -249,7 +241,7 @@ object Campaign {
                 ),
                 many(UnitKind.Spider, 6.5f to 9.5f, 9.8f to 6.4f, 10f to 9.5f, 5.5f to 7.5f, 6.5f to 11f, 11.5f to 7.5f) +
                     many(UnitKind.Bats, 7f to 6f, 9.5f to 11f, 8f to 4.5f) + many(UnitKind.Bowman, 4.5f to 9f, 12f to 9f),
-                Stock(food = 200, iron = 20), prize = PRIZE,
+                Stock(food = 200, iron = 20),
                 tribute = Stock(food = 15),
                 mapX = 0.68f, mapY = 0.5f,
                 advice = "Webs slow everything that comes close. Archers and wisps, with a few brutes in front.",
@@ -286,7 +278,7 @@ object Campaign {
                 many(UnitKind.MireMother, 6f to 8f) + many(UnitKind.Knight, 5f to 6.5f) + many(UnitKind.Guard, 5f to 9.5f) +
                     many(UnitKind.Spider, 10f to 6.5f, 10f to 9.5f, 8f to 5.8f, 8f to 10.2f) +
                     many(UnitKind.Bats, 7f to 6f, 9f to 10.5f) + many(UnitKind.Bowman, 10.5f to 8f, 3f to 8f),
-                Stock(food = 200, timber = 400, iron = 80), prize = PRIZE,
+                Stock(food = 200, timber = 400, iron = 80),
                 tribute = Stock(food = 30, timber = 30, iron = 3),
                 mapX = 0.86f, mapY = 0.22f,
                 advice = "The Mire Mother spits web and calls up spiderlings while she lives, and champions guard her. Archers kill her from range; wisps keep the line up.",
@@ -317,15 +309,16 @@ object Campaign {
     fun taken(s: GameState, t: Target): Boolean = !t.repeatable && t.id in s.taken
 
     /**
-     * What a battle with [r] pays at [t]: the destroyed share of the spoils, and the prize only
-     * when the target is taken. A target already taken pays nothing; the camp pays [Target.again].
+     * What a battle with [r] pays at [t]: the destroyed share of the spoils. Places that once paid a
+     * relic on taking pay nothing extra: relics became iron in save version 6, and iron pays for
+     * research, so a relic's worth of iron on top sped the campaign up by days. A target already
+     * taken pays nothing; the camp pays [Target.again].
      */
     fun spoils(s: GameState, t: Target, r: BattleResult): Stock {
         if (taken(s, t)) return Stock()
         val won = (s.stars[t.id] ?: 0) > 0
         val base = if (t.repeatable && won) t.again else t.spoils
-        val prize = if (r.stars > 0 && !won) t.prize else 0
-        return base.share(r.destroyed) + Stock(iron = prize)
+        return base.share(r.destroyed)
     }
 
     // Defence: raiders come for your own village.

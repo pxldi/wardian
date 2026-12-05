@@ -169,14 +169,13 @@ class VillageTest {
         assertEquals("Needs workshop level 2", Actions.blockedTrain(camp, Troop.Rider))
     }
 
-    @Test fun aRaidPaysItsShareAndThePrizeOnlyOnTaking() {
+    @Test fun aRaidPaysItsShare() {
         val ford = Campaign.target("ford")!!
-        assertEquals(Campaign.PRIZE, ford.prize)
         val half = Campaign.spoils(start, ford, BattleResult(0.4f, false, emptyMap(), 0, 60))
         assertEquals((ford.spoils.iron * 0.4f).toInt(), half.iron)
         assertEquals((ford.spoils.timber * 0.4f).toInt(), half.timber)
         val won = Campaign.spoils(start, ford, BattleResult(1f, true, emptyMap(), 0, 60))
-        assertEquals(ford.spoils.iron + ford.prize, won.iron)
+        assertEquals(ford.spoils, won)
         val after = Actions.settleRaid(start, "ford", BattleResult(1f, true, emptyMap(), 0, 60))
         assertTrue(Campaign.spoils(after, ford, BattleResult(1f, true, emptyMap(), 0, 60)).isEmpty)
     }
