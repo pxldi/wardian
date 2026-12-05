@@ -49,7 +49,6 @@ object Cues {
     /** The sound of a resource coming in. */
     fun income(r: Res): Sfx = when (r) {
         Res.Timber -> Sfx.Timber
-        Res.Stone -> Sfx.Stone
         else -> Sfx.Coins
     }
 }

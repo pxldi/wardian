@@ -143,11 +143,13 @@ object Rules {
     const val HABIT_BASE = 10
     const val MOMENTUM_CAP = 10
     const val COMEBACK_BONUS = 5
-    /** Work for pressing "just 2 minutes". */
+    /** Embers for pressing "just 2 minutes". */
     const val START_BONUS = 2
-    /** Work for a finished task step. */
+    /** Embers for a finished task step. */
     const val STEP_REWARD = 5
     const val FOCUS_FINISH_BONUS_PERCENT = 20
+    /** Embers for keeping a timed habit inside its window, on top of its own resource. */
+    const val TIMED_EMBERS = 9
 
     /** Days kept in the 14 days before [day]. A miss dents it by one; it never drops to zero at once. */
     fun momentum(habit: Habit, day: LocalDate): Int =
@@ -188,7 +190,7 @@ object Rules {
         return HABIT_BASE + momentum(habit, day) + if (missedYesterday) COMEBACK_BONUS else 0
     }
 
-    /** Work from a session. Leaving early keeps half the minutes done; nothing is confiscated. */
+    /** Embers from a session. Leaving early keeps half the minutes done; nothing is confiscated. */
     fun focusReward(r: FocusResult): Int {
         val minutes = r.minutesDone.coerceAtMost(r.minutesPlanned)
         return if (r.finished) minutes + minutes * FOCUS_FINISH_BONUS_PERCENT / 100 else minutes / 2
@@ -218,12 +220,13 @@ object Actions {
 
     /**
      * Ticks a habit for [day] at the time [at]. A timed habit outside its window stays open: a missed
-     * window is a missed day, for momentum and the comeback bonus alike.
+     * window is a missed day, for momentum and the comeback bonus alike. One kept in its window pays
+     * [Rules.TIMED_EMBERS] embers besides.
      */
     fun checkHabit(s: GameState, habitId: String, day: LocalDate, at: LocalTime? = null, now: Long? = null): GameState {
         val habit = s.habits.firstOrNull { it.id == habitId } ?: return s
         if (day in habit.doneOn || !Rules.canCheck(habit, at)) return s
-        val reward = Stock.of(habit.yields, Rules.habitReward(habit, day))
+        val reward = Stock.of(habit.yields, Rules.habitReward(habit, day)) + if (habit.window != null) Stock(embers = Rules.TIMED_EMBERS) else Stock()
         val habits = s.habits.map { if (it.id == habitId) it.copy(doneOn = it.doneOn + day) else it }
         val kept = markActive(s, day).let { it.copy(store = it.store + reward, habits = habits) }
         return NightWatch.kept(Goals.kept(kept, habit, day, now), habit, day)
@@ -231,7 +234,7 @@ object Actions {
 
     /** Pressing "just 2 minutes" pays before any work is done: starting is the hard part. */
     fun startTask(s: GameState, day: LocalDate): GameState =
-        markActive(s, day).let { it.copy(store = it.store + Stock(work = Rules.START_BONUS)) }
+        markActive(s, day).let { it.copy(store = it.store + Stock(embers = Rules.START_BONUS)) }
 
     fun completeStep(s: GameState, taskId: String, day: LocalDate): GameState {
         val task = s.tasks.firstOrNull { it.id == taskId } ?: return s
@@ -239,16 +242,16 @@ object Actions {
         if (idx < 0) return s
         val steps = task.steps.mapIndexed { i, st -> if (i == idx) st.copy(done = true) else st }
         val tasks = s.tasks.map { if (it.id == taskId) it.copy(steps = steps) else it }
-        return markActive(s, day).let { it.copy(store = it.store + Stock(work = Rules.STEP_REWARD), tasks = tasks) }
+        return markActive(s, day).let { it.copy(store = it.store + Stock(embers = Rules.STEP_REWARD), tasks = tasks) }
     }
 
     /** A second start while one runs is ignored, so a double tap cannot reset the clock. */
     fun startFocus(s: GameState, minutes: Int, now: Long): GameState =
         if (s.focus != null || minutes <= 0) s else s.copy(focus = FocusSession(minutes, now))
 
-    /** Focus minutes become work. */
+    /** Focus minutes become embers. */
     fun finishFocus(s: GameState, result: FocusResult, day: LocalDate): GameState {
-        val next = s.copy(focus = null, store = s.store + Stock(work = Rules.focusReward(result)))
+        val next = s.copy(focus = null, store = s.store + Stock(embers = Rules.focusReward(result)))
         return if (result.minutesDone > 0) markActive(next, day) else next
     }
 
@@ -443,7 +446,7 @@ object Start {
         val hallX = (Village.SIZE - 3) / 2
         return GameState(
             buildings = listOf(Building(1, Kind.Hall, 1, hallX, hallX), Building(2, Kind.House, 1, hallX - 5, hallX)),
-            store = Stock(food = 80, timber = 120, stone = 40, work = 40),
+            store = Stock(food = 80, timber = 160, embers = 40),
             army = mapOf(Troop.Warden to 4),
             nextId = 3,
         )

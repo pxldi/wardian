@@ -8,7 +8,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class WallsTest {
-    private val start = Start.village().copy(store = Stock(timber = 500, stone = 500, iron = 20))
+    private val start = Start.village().copy(store = Stock(timber = 1000, iron = 20))
     private val hall = start.buildings.first { it.kind == Kind.Hall }
 
     /** The corner of the open ground at Hearth 1. */
@@ -45,7 +45,7 @@ class WallsTest {
         val town = s.copy(buildings = s.buildings.map { it.copy(level = 2) })
         val up = Actions.upgradeWalls(town, Walls.row(town, o + 1, o))!!
         assertTrue(up.walls.all { it.level == 2 })
-        assertEquals(town.store - Stock(stone = 40, timber = 8), up.store)
+        assertEquals(town.store - Stock(timber = 48), up.store)
     }
 
     @Test fun pathsGoRoundWalls() {

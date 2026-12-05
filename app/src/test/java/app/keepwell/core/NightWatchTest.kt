@@ -10,7 +10,7 @@ import org.junit.Test
 class NightWatchTest {
     private val today = LocalDate.of(2026, 12, 4)
     private fun t(h: Int, m: Int = 0) = LocalTime.of(h, m)
-    private val bed = Habit("bed", "In bed by 23:00", window = Window(t(23)), yields = Res.Lore)
+    private val bed = Habit("bed", "In bed by 23:00", window = Window(t(23)), yields = Res.Food)
     private val wake = Habit("wake", "Get up", window = Window(t(7)))
     private fun state(vararg habits: Habit) = Start.village().copy(habits = habits.toList())
 

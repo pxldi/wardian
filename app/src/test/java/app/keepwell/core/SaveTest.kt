@@ -15,11 +15,11 @@ class SaveTest {
 
     private val full = GameState(
         habits = listOf(
-            Habit("read", "Read", Schedule.Daily, "1 page", setOf(day, day.minusDays(1)), yields = Res.Lore),
+            Habit("read", "Read", Schedule.Daily, "1 page", setOf(day, day.minusDays(1)), yields = Res.Food),
             Habit("run", "Run", Schedule.TimesPerWeek(3), null, setOf(day.minusDays(2))),
         ),
         tasks = listOf(Task("tax", "Tax letter", listOf(Step("Open the envelope", done = true), Step("Post it")))),
-        store = Stock(food = 12, iron = 3, relics = 1),
+        store = Stock(food = 12, iron = 28),
         buildings = listOf(Building(1, Kind.Hall, 2, 6, 6), Building(2, Kind.House, 1, 2, 3)),
         army = mapOf(Troop.Warden to 4, Troop.Archer to 2),
         sites = listOf(Construction(3, Kind.Farm, 1, 0, 0, 120_000L)),
@@ -79,9 +79,16 @@ class SaveTest {
     /** A real version 2 save from the playthrough: the end village, with a Wonder. */
     private val v2 = javaClass.getResource("/saves/v2-wonder.json")!!.readText()
 
+    /** An older file's store of eight resources, as the four it becomes. */
     private fun storeOf(text: String): Stock {
-        val state = Json.parseToJsonElement(text).jsonObject.getValue("state").jsonObject
-        return Json { ignoreUnknownKeys = true }.decodeFromJsonElement(Stock.serializer(), state.getValue("store"))
+        val store = Json.parseToJsonElement(text).jsonObject.getValue("state").jsonObject.getValue("store").jsonObject
+        fun n(key: String) = store[key]?.jsonPrimitive?.content?.toInt() ?: 0
+        return Stock(
+            food = n("food") + n("lore"),
+            timber = n("timber") + n("stone"),
+            iron = n("iron") + n("relics") * Save.RELIC_IRON,
+            embers = n("work") + n("embers") * Save.OLD_EMBER,
+        )
     }
 
     @Test fun aWonderIsTakenAwayAndPaidBack() {
@@ -104,6 +111,22 @@ class SaveTest {
         val shift = (Village.SIZE - 24) / 2
         assertEquals(full.sites.map { it.copy(x = it.x + shift, z = it.z + shift) }, s.sites)
         assertEquals(full.store + Save.WONDER_REFUND, s.store)
+    }
+
+    @Test fun eightResourcesBecomeFourAndNothingIsLost() {
+        val old = """{"version":5,"state":{
+            "habits":[{"id":"a","name":"Stretch","yields":"Stone"},{"id":"b","name":"Read","yields":"Lore"},{"id":"c","name":"Walk","yields":"Timber"}],
+            "store":{"food":10,"timber":20,"stone":30,"lore":40,"iron":5,"relics":2,"work":7,"embers":4},
+            "buildings":[{"id":1,"kind":"Hall","level":3,"x":14,"z":14},{"id":2,"kind":"Quarry","level":2,"x":8,"z":8},{"id":3,"kind":"Library","level":3,"x":20,"z":8}],
+            "sites":[{"id":2,"kind":"Quarry","level":3,"x":8,"z":8,"left":1000,"upgrade":true}],
+            "nextId":4}}"""
+        val s = Save.decode(old)
+        assertEquals(Stock(food = 50, timber = 50, iron = 55, embers = 19), s.store)
+        assertEquals(listOf(Res.Timber, Res.Food, Res.Timber), s.habits.map { it.yields })
+        assertEquals(listOf(Kind.Hall, Kind.Lumber, Kind.Farm), s.buildings.map { it.kind })
+        assertEquals("levels and places stay", listOf(3 to (14 to 14), 2 to (8 to 8), 3 to (20 to 8)), s.buildings.map { it.level to (it.x to it.z) })
+        assertEquals(Kind.Lumber, s.sites.single().kind)
+        assertEquals("loading it again changes nothing", s, Save.decode(Save.encode(s)))
     }
 
     @Test fun refusesFilesFromANewerVersion() {

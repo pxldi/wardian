@@ -13,8 +13,8 @@ object Playthrough {
     val Habits = listOf(
         Habit("food", "Cook", yields = Res.Food),
         Habit("timber", "Walk", yields = Res.Timber),
-        Habit("stone", "Stretch", yields = Res.Stone),
-        Habit("lore", "Read", yields = Res.Lore),
+        Habit("stone", "Stretch", yields = Res.Timber),
+        Habit("lore", "Read", yields = Res.Food),
     )
 
     /**
@@ -29,7 +29,7 @@ object Playthrough {
     }
 
     private val Order = listOf(
-        Kind.Barracks, Kind.Camp, Kind.House, Kind.Farm, Kind.Lumber, Kind.Quarry, Kind.Library, Kind.Tower,
+        Kind.Barracks, Kind.Camp, Kind.House, Kind.Farm, Kind.Lumber, Kind.Tower,
         Kind.Mortar, Kind.Forge, Kind.Watermill,
     )
 
@@ -74,23 +74,18 @@ object Playthrough {
         return s
     }
 
-    /** Buys the embers the next goal-building level still needs, in spare work first, and spends them on it. */
+    /** Takes harder versions, and raises the goal buildings a timed habit serves with the embers the next Hearth level can spare. */
     private fun tend(start: GameState, day: LocalDate, now: Long): GameState {
-        val at = start.habits.firstNotNullOfOrNull { it.window?.at } ?: return start
-        val need = Goal.entries.filter { Goals.timed(start, it) }.sumOf { g ->
-            Goals.building(start, g)?.let { g.kind.levels.getOrNull(it.level)?.cost?.embers } ?: 0
-        } - start.store.embers
-        // Work first, but only the work the next Hearth level does not need, as a player saving for it would; food for the rest.
-        val hall = start.buildings.first { it.kind == Kind.Hall }
-        val keep = hall.kind.levels.getOrNull(hall.level)?.cost?.work ?: 0
-        val spare = ((start.store.work - keep) / Trader.EMBER_WORK.work).coerceAtLeast(0)
-        var s = if (need > 0 && spare > 0) Trader.buyEmbers(start, day, at, n = minOf(need, spare), price = Trader.EMBER_WORK) ?: start else start
-        val rest = need - (s.store.embers - start.store.embers)
-        if (rest > 0) s = Trader.buyEmbers(s, day, at, n = rest) ?: s
+        var s = start
         Growth.first(s, day)?.let { g -> s = if (g.next != null) Growth.accept(s, g.habitId, day, g.next) else Growth.decline(s, g.habitId, day) }
+        // Only the embers the next Hearth level does not need, as a player saving for it would.
+        val hall = s.buildings.first { it.kind == Kind.Hall }
+        val keep = hall.kind.levels.getOrNull(hall.level)?.cost?.embers ?: 0
         for (g in Goal.entries) {
             if (!Goals.timed(s, g)) continue
             val b = Goals.building(s, g) ?: continue
+            val cost = b.kind.levels.getOrNull(b.level)?.cost?.embers ?: continue
+            if (s.store.embers - cost < keep) continue
             Actions.upgrade(s, b.id, now)?.let { s = it }
         }
         return s

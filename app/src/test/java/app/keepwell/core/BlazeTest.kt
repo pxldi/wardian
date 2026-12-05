@@ -73,7 +73,7 @@ class BlazeTest {
     }
 
     @Test fun theMortarOpensAtBlazeWithOneToBuild() {
-        val v = Start.village().copy(store = Stock(stone = 999, lore = 999, iron = 999, work = 999))
+        val v = Start.village().copy(store = Stock(food = 999, timber = 999, iron = 999, embers = 999))
         val s = v.copy(buildings = v.buildings.map { if (it.kind == Kind.Hall) it.copy(level = 4) else it })
         assertEquals("Opens at Hearth 5 · Blaze", Village.blockedBuild(s, Kind.Mortar))
         assertEquals(listOf(0, 0, 0, 0, 1), Kind.Mortar.counts)
@@ -81,21 +81,21 @@ class BlazeTest {
         assertEquals(Campaign.MORTAR_RANGE, site.range)
     }
 
-    @Test fun productionAndTheLibraryReachLevel4AtBlaze() {
-        for (k in listOf(Kind.Farm, Kind.Lumber, Kind.Quarry, Kind.Library)) {
+    @Test fun productionReachesLevel4AtBlaze() {
+        for (k in listOf(Kind.Farm, Kind.Lumber)) {
             assertEquals(4, k.levels.size)
             assertEquals(3, k.maxLevel[3])
             assertEquals(4, k.maxLevel[4])
             assertEquals("${k}_4 model", "${k.name.lowercase()}_4", Models.model(k, 4))
         }
         assertEquals(5, Kind.Hall.levels.size)
-        assertEquals(1, Kind.Hall.levels[4].cost.relics)
+        assertTrue("Blaze needs iron from war", Kind.Hall.levels[4].cost.iron > Kind.Hall.levels[3].cost.iron)
     }
 
     // Outposts.
 
     private fun blaze(): GameState {
-        val s = Start.village().copy(taken = setOf("den", "mill", "ford"), store = Stock(timber = 999, stone = 999, iron = 99, relics = 3, work = 99))
+        val s = Start.village().copy(taken = setOf("den", "mill", "ford"), store = Stock(timber = 1998, iron = 174, embers = 99))
         return s.copy(buildings = s.buildings.map { if (it.kind == Kind.Hall) it.copy(level = 5) else it })
     }
 
@@ -109,7 +109,7 @@ class BlazeTest {
         assertEquals("Outposts open at Hearth 5 · Blaze", Outposts.blocked(low, mill))
         val built = Outposts.build(s, "mill")!!
         assertEquals(s.store - Outposts.cost(mill), built.store)
-        assertEquals("one relic each", 1, Outposts.cost(mill).relics)
+        assertTrue("iron from war", Outposts.cost(mill).iron > 0)
         assertNull("only once", Outposts.build(built, "mill"))
     }
 

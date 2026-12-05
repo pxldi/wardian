@@ -9,7 +9,7 @@ class EditTest {
     private val day = LocalDate.of(2026, 12, 4)
     private val read = Habit("read", "Read", doneOn = setOf(day))
     private val tax = Task("tax", "Tax letter", listOf(Step("Open it", done = true), Step("Post it")))
-    private val base = GameState(store = Stock(timber = 50, work = 30), habits = listOf(read), tasks = listOf(tax))
+    private val base = GameState(store = Stock(timber = 50, embers = 30), habits = listOf(read), tasks = listOf(tax))
 
     @Test fun addingAHabitTrimsItsName() {
         val s = Actions.saveHabit(base, Habit("run", "  Run ", Schedule.TimesPerWeek(3)))
@@ -27,7 +27,7 @@ class EditTest {
     @Test fun deletingAHabitKeepsWhatItEarned() {
         val s = Actions.deleteHabit(base, "read")
         assertEquals(emptyList<Habit>(), s.habits)
-        assertEquals(Stock(timber = 50, work = 30), s.store)
+        assertEquals(Stock(timber = 50, embers = 30), s.store)
     }
 
     @Test fun savingATaskDropsBlankStepsAndKeepsDoneOnes() {
@@ -48,6 +48,6 @@ class EditTest {
     @Test fun deletingATaskKeepsTheBalance() {
         val s = Actions.deleteTask(base, "tax")
         assertEquals(emptyList<Task>(), s.tasks)
-        assertEquals(Stock(timber = 50, work = 30), s.store)
+        assertEquals(Stock(timber = 50, embers = 30), s.store)
     }
 }

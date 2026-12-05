@@ -221,7 +221,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         message = "${habit.name}: +$reward ${habit.yields.label}" + when {
             grown != null -> ". The ${grown.kind.label.lowercase()} reaches level ${grown.level}."
             habit.goal == Goal.Sleep && state.bellAt != before.bellAt -> ". The bell rings: builders work faster for an hour."
-            w != null -> ". The trader has embers for you."
+            w != null -> ", +${Rules.TIMED_EMBERS} embers for keeping it in its window."
             else -> ""
         }
     }
@@ -261,15 +261,6 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         message = "Kept as it is. Nothing lost."
     }
 
-    override fun buyEmbers(n: Int, price: Stock) {
-        val at = LocalTime.now()
-        Trader.blockedEmbers(state, today, at, price)?.let { fail(it); return }
-        val before = state.store.embers
-        update(Trader.buyEmbers(state, today, at, n, price) ?: return)
-        message = "+${state.store.embers - before} embers"
-        Audio.play(Sfx.Coins)
-    }
-
     override fun buyOffer() {
         val at = LocalTime.now()
         Trader.blockedOffer(state, today, at)?.let { fail(it); return }
@@ -289,7 +280,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
                 startSecondsLeft = (startSecondsLeft ?: 1) - 1
             }
         }
-        message = "Started. +${Rules.START_BONUS} work for starting"
+        message = "Started. +${Rules.START_BONUS} embers for starting"
         Audio.play(Sfx.Coins)
     }
 
@@ -298,7 +289,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         val step = task.nextStep?.text ?: return
         update(Actions.completeStep(state, task.id, today))
         stopStart()
-        message = "“$step” done: +${Rules.STEP_REWARD} work"
+        message = "“$step” done: +${Rules.STEP_REWARD} embers"
         Audio.play(Sfx.HabitKept)
         Audio.playLater(Sfx.Coins, 280)
     }
@@ -644,15 +635,15 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         Focus.stop(app)
         val reward = Rules.focusReward(result)
         if (result.finished) Audio.play(Sfx.FocusEnd)
-        message = if (result.finished) "Session held. +$reward work."
-        else "You left after ${result.minutesDone} min. +$reward work, half the minutes."
+        message = if (result.finished) "Session held. +$reward embers."
+        else "You left after ${result.minutesDone} min. +$reward embers, half the minutes."
     }
 
     // Debug builds only: shortcuts for trying every screen without waiting days.
 
     override fun debugGrant() {
         val finished = state.sites.size
-        update(Actions.finishAll(state.copy(store = state.store + Stock(500, 500, 500, 300, 100, 1, 300)), System.currentTimeMillis()))
+        update(Actions.finishAll(state.copy(store = state.store + Stock(food = 800, timber = 1000, iron = 125, embers = 300)), System.currentTimeMillis()))
         message = "Granted a pile of everything" + if (finished > 0) " and finished $finished buildings" else ""
     }
 
@@ -677,7 +668,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         update(
             state.copy(
                 habits = state.habits + listOf(
-                    Habit("read", "Read", doneOn = past(1, 2, 3, 5), yields = Res.Lore),
+                    Habit("read", "Read", doneOn = past(1, 2, 3, 5), yields = Res.Food),
                     Habit("run", "Run", Schedule.TimesPerWeek(3), doneOn = past(2), yields = Res.Food),
                     Habit("stretch", "Stretch", doneOn = past(1, 3), yields = Res.Timber),
                 ).filter { h -> state.habits.none { it.id == h.id } },

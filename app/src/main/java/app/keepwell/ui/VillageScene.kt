@@ -104,8 +104,7 @@ fun villageScene(
     for (b in s.buildings) {
         val (x, z) = Paths.door(b)
         if (x to z !in paths) continue
-        if (b.kind == Kind.Library) g.model("door:${b.id}", "path_link", x.toFloat(), 0.004f, z + 0.5f)
-        else g.model("door:${b.id}", "path_link", x + 0.5f, 0.004f, z.toFloat(), rotY = 90f)
+        g.model("door:${b.id}", "path_link", x + 0.5f, 0.004f, z.toFloat(), rotY = 90f)
     }
     for (b in s.buildings) {
         if (placing?.moving == b.id) continue

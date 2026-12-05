@@ -38,9 +38,9 @@ class RulesTest {
     }
 
     @Test fun leavingFocusEarlyKeepsHalfAndTakesNothing() {
-        val s = GameState(store = Stock(work = 50))
+        val s = GameState(store = Stock(embers = 50))
         val after = Actions.finishFocus(s, FocusResult(minutesDone = 10, minutesPlanned = 25), today)
-        assertEquals(55, after.store.work)
+        assertEquals(55, after.store.embers)
     }
 
     @Test fun finishingFocusPaysTheBonus() {
@@ -48,14 +48,14 @@ class RulesTest {
     }
 
     @Test fun aHabitPaysTheResourceItYields() {
-        val s = GameState(habits = listOf(Habit("a", "Read", yields = Res.Lore)))
+        val s = GameState(habits = listOf(Habit("a", "Walk", yields = Res.Timber)))
         val after = Actions.checkHabit(s, "a", today)
-        assertEquals(Rules.HABIT_BASE, after.store.lore)
+        assertEquals(Rules.HABIT_BASE, after.store.timber)
         assertEquals(0, after.store.food)
     }
 
     @Test fun startingATaskPaysBeforeAnyWork() {
         val s = Actions.startTask(GameState(), today)
-        assertEquals(Rules.START_BONUS, s.store.work)
+        assertEquals(Rules.START_BONUS, s.store.embers)
     }
 }

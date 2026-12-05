@@ -92,23 +92,16 @@ val Res.icon: KwIcon
     get() = when (this) {
         Res.Food -> KwIcon.Food
         Res.Timber -> KwIcon.Timber
-        Res.Stone -> KwIcon.Stone
-        Res.Lore -> KwIcon.Lore
         Res.Iron -> KwIcon.Iron
-        Res.Relics -> KwIcon.Relic
-        Res.Work -> KwIcon.Work
         Res.Embers -> KwIcon.Embers
     }
 
-/** The storage bar fill. Relics have no bar in the kit and never show as one. */
+/** The storage bar fill. */
 val Res.fill: KwFill
     get() = when (this) {
         Res.Food -> KwFill.Food
         Res.Timber -> KwFill.Timber
-        Res.Stone -> KwFill.Stone
-        Res.Lore -> KwFill.Lore
-        Res.Iron, Res.Relics -> KwFill.Iron
-        Res.Work -> KwFill.Work
+        Res.Iron -> KwFill.Iron
         Res.Embers -> KwFill.Embers
     }
 
@@ -119,8 +112,6 @@ val Kind.icon: KwIcon
         Kind.Camp -> KwIcon.Army
         Kind.Farm -> KwIcon.Food
         Kind.Lumber -> KwIcon.Timber
-        Kind.Quarry -> KwIcon.Stone
-        Kind.Library -> KwIcon.Lore
         Kind.Barracks -> KwIcon.Yard
         Kind.Tower -> KwIcon.Defend
         // The kit has no mortar icon yet; it shares the tower's, as both shoot raiders.

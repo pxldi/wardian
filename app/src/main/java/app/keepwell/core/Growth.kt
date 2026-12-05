@@ -15,7 +15,7 @@ object Growth {
     const val WEEKS_DAYS = 21
 
     /** Embers for taking a harder version. */
-    const val EMBERS = 10
+    const val EMBERS = 30
 
     /** Minutes a timed sleep habit moves earlier. */
     const val EARLIER = 15L

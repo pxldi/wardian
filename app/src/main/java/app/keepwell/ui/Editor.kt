@@ -169,7 +169,7 @@ private fun ColumnScope.HabitFields(h: Habit, onChange: (Habit) -> Unit) {
     FieldLabel("Name")
     EditWell(h.name, "Read, stretch, water the plants") { onChange(h.copy(name = it)) }
     FieldLabel("Brings the village")
-    val yields = listOf(Res.Food, Res.Timber, Res.Stone, Res.Lore)
+    val yields = Res.FromHabits
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         for (r in yields) {
             ChoiceCard(
@@ -180,10 +180,8 @@ private fun ColumnScope.HabitFields(h: Habit, onChange: (Habit) -> Unit) {
     }
     Note(
         when (h.yields) {
-            Res.Food -> "Trains and feeds your troops."
-            Res.Timber -> "Builds houses, farms and towers."
-            Res.Stone -> "Builds the hall, towers and walls."
-            else -> "Pays for the library and forge research."
+            Res.Timber -> "Builds every building, tower and wall."
+            else -> "Trains your troops and pays for the hearth and forge research."
         },
         Modifier.padding(top = 4.dp, start = 4.dp), small = true,
     )

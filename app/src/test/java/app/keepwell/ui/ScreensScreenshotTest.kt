@@ -24,7 +24,6 @@ import app.keepwell.core.Res
 import app.keepwell.core.Window
 import app.keepwell.core.Playthrough
 import app.keepwell.core.Prop
-import app.keepwell.core.Stock
 import app.keepwell.core.Suggestion
 import app.keepwell.core.Step
 import app.keepwell.core.Target
@@ -96,22 +95,22 @@ private val Village3: GameState = Actions.checkHabit(Base, "food", Today).copy(
 
 /** A timed habit with the Sleep goal, kept on five of the last six days. */
 private val Wake = Habit(
-    "wake", "Wake by 7:00", yields = Res.Stone, window = Window(LocalTime.of(7, 0)), goal = Goal.Sleep,
+    "wake", "Wake by 7:00", yields = Res.Timber, window = Window(LocalTime.of(7, 0)), goal = Goal.Sleep,
     doneOn = listOf(1L, 2L, 4L, 5L, 6L).map { Today.minusDays(it) }.toSet(),
 )
 
-/** The village with [Wake] added, which raises the bell tower, and a few embers saved. */
+/** The village with [Wake] added, which raises the bell tower, and some embers saved. */
 private val Timed: GameState = Actions.saveHabit(Village3, Wake).let { s ->
     s.copy(
         habits = listOf(s.habits.last()) + s.habits.dropLast(1),
         buildings = s.buildings.map { if (it.kind == Kind.BellTower) it.copy(level = 2) else it },
-        store = s.store.copy(embers = 18),
+        store = s.store.copy(embers = 54),
         // One harder version taken, so the bell tower may grow past the base cap.
         goals = s.goals + (Goal.Sleep to (s.goals[Goal.Sleep] ?: GoalDays()).copy(raised = 1)),
     )
 }
 
-/** [Timed] after keeping [Wake] in its window, so the trader has embers for sale. */
+/** [Timed] after keeping [Wake] in its window, which pays embers and brings the trader. */
 private val Kept: GameState = Actions.checkHabit(Timed, "wake", Today, LocalTime.of(6, 47))
 
 /** The harder version the game would suggest for stretching. */
@@ -128,7 +127,6 @@ private class FakeGame(
     override val debug = false
     override val timeOfDay: LocalTime = Morning
     override val props: List<Prop> = emptyList()
-    override fun buyEmbers(n: Int, price: Stock) {}
     override fun buyOffer() {}
     override var growing: String? = null
     override fun acceptGrowth(next: Habit) {}

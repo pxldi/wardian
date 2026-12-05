@@ -165,6 +165,6 @@ class OnboardingTest {
 
     @Test fun theStartersBringWhatTheMockupSays() {
         assertEquals(listOf("Wake up", "Walk", "Cook", "Read", "Stretch"), Onboarding.STARTERS.map { it.name })
-        assertEquals(listOf(Res.Stone, Res.Timber, Res.Food, Res.Lore, Res.Stone), Onboarding.STARTERS.map { it.yields })
+        assertEquals(listOf(Res.Timber, Res.Timber, Res.Food, Res.Food, Res.Timber), Onboarding.STARTERS.map { it.yields })
     }
 }

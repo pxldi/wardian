@@ -80,7 +80,7 @@ class PlaythroughTest {
         assertTrue("an outpost built in the Blaze weeks", s.outposts.isNotEmpty())
         assertTrue("an ember mortar stands", s.buildings.any { it.kind == Kind.Mortar })
         assertTrue("stone rams researched", Village.troopLevel(s, Troop.Ram) > 1)
-        for (k in listOf(Kind.Farm, Kind.Lumber, Kind.Quarry, Kind.Library)) assertTrue("$k at level 4", Village.level(s, k) == 4)
+        for (k in listOf(Kind.Farm, Kind.Lumber)) assertTrue("$k at level 4", Village.level(s, k) == 4)
     }
 
     private companion object {

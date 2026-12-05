@@ -11,11 +11,8 @@ object Paths {
     /** What a step onto a tile that already has a path costs, against 1 for open grass. */
     private const val SHARED = 0.35f
 
-    /** The tile in front of [b]'s door. Doors face +z, the library's faces +x. */
-    fun door(b: Building): Pair<Int, Int> = when (b.kind) {
-        Kind.Library -> b.x + b.kind.size to b.z + (b.kind.size - 1) / 2
-        else -> b.x + (b.kind.size - 1) / 2 to b.z + b.kind.size
-    }
+    /** The tile in front of [b]'s door. Doors face +z. */
+    fun door(b: Building): Pair<Int, Int> = b.x + (b.kind.size - 1) / 2 to b.z + b.kind.size
 
     /** Every tile a building, a building site or a wall stands on. */
     fun blocked(s: GameState): Set<Pair<Int, Int>> = buildSet {

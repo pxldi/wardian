@@ -148,7 +148,7 @@ object KitSamples {
         KitSample("building_cards", 360.dp, Backdrop.Sheet) {
             val thumb = painterResource(KwIcon.Scriptorium.res)
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                BuildingCard("Library", "Level 2 to 3, done in 7 min", thumb, "7 min", KwIcon.Work, "Focus 5", noop, state = BuildingState.Busy, progress = 0.62f)
+                BuildingCard("Farm", "Level 2 to 3, done in 7 min", thumb, "7 min", KwIcon.Work, "Focus 5", noop, state = BuildingState.Busy, progress = 0.62f)
                 BuildingCard("House", "Level 1 to 2", painterResource(KwIcon.Yard.res), "6 min", KwIcon.Stone, "60", noop)
                 BuildingCard("Watchtower", "Level 2 to 3", painterResource(KwIcon.Belltower.res), "12 min", KwIcon.Stone, "90", noop, state = BuildingState.Short)
                 BuildingCard("Lumber camp", "Opens at Hearth 4", painterResource(KwIcon.Timber.res), "Hearth 4", KwIcon.Timber, "300", noop, state = BuildingState.Locked, lockLabel = "IV")

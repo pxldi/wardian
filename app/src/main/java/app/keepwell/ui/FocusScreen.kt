@@ -43,7 +43,7 @@ import app.keepwell.ui.kit.SectionLabel
 import app.keepwell.ui.kit.SegmentedChoice
 
 /**
- * A focus session puts the builders to work: every minute is one work, with a bonus for finishing.
+ * A focus session puts the builders to work: every minute is one ember, with a bonus for finishing.
  * Switching to another app ends the session early at half the minutes; locking the phone does not.
  * Nothing earned is taken away.
  */
@@ -74,7 +74,7 @@ fun FocusHud(vm: GameUi, onBack: () -> Unit) {
         }
         // Before a start the picker below explains the session, so the notes up here are only for a running one.
         if (running) {
-            LightNote("Lock the phone if you like. Switching apps ends the session early, at half the work.", Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp))
+            LightNote("Lock the phone if you like. Switching apps ends the session early, at half the embers.", Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp))
             builderLine(vm.state, true)?.let { LightNote(it, Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp)) }
         }
         Spacer(Modifier.weight(1f))
@@ -90,7 +90,7 @@ fun FocusHud(vm: GameUi, onBack: () -> Unit) {
             )
             FramedPanel(Modifier.padding(16.dp).fillMaxWidth()) {
                 val earned = (total - left) / 60
-                LabeledProgressBar(1f - left.toFloat() / total, if (earned == 0) "The first work comes after a minute" else "$earned work so far", fill = KwFill.Work)
+                LabeledProgressBar(1f - left.toFloat() / total, if (earned == 0) "The first ember comes after a minute" else "$earned embers so far", fill = KwFill.Embers)
                 Spacer(Modifier.height(12.dp))
                 KwButton("Leave early", vm::leaveFocus, Modifier.fillMaxWidth(), tone = ButtonTone.Gold)
             }
@@ -123,7 +123,7 @@ fun ColumnScope.FocusPicker(vm: GameUi, onOpen: () -> Unit) {
         return
     }
     SectionLabel("Focus session")
-    Note("Each minute is 1 work for your builders, +20% if you finish.", Modifier.padding(horizontal = 4.dp))
+    Note("Each minute is 1 ember for your builders, +20% if you finish.", Modifier.padding(horizontal = 4.dp))
     builderLine(vm.state, false)?.let { Note(it, Modifier.padding(top = 4.dp, start = 4.dp, end = 4.dp), color = KwColors.InkSoft) }
     Spacer(Modifier.height(10.dp))
     val lengths = if (vm.debug) listOf(1, 25, 50) else listOf(10, 25, 50)

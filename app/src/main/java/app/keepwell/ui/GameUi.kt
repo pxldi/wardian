@@ -4,7 +4,6 @@ import app.keepwell.core.GameState
 import app.keepwell.core.Habit
 import app.keepwell.core.Kind
 import app.keepwell.core.Prop
-import app.keepwell.core.Stock
 import app.keepwell.core.Suggestion
 import app.keepwell.core.Target
 import app.keepwell.core.Task
@@ -45,7 +44,6 @@ interface GameUi {
     fun declineGrowth()
 
     // The trader.
-    fun buyEmbers(n: Int, price: Stock)
     fun buyOffer()
 
     // Building.
