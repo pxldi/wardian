@@ -99,18 +99,18 @@ private val Wake = Habit(
     doneOn = listOf(1L, 2L, 4L, 5L, 6L).map { Today.minusDays(it) }.toSet(),
 )
 
-/** The village with [Wake] added, which raises the bell tower, and some work saved. */
+/** The village with [Wake] added, which raises the bell tower, and some embers saved. */
 private val Timed: GameState = Actions.saveHabit(Village3, Wake).let { s ->
     s.copy(
         habits = listOf(s.habits.last()) + s.habits.dropLast(1),
         buildings = s.buildings.map { if (it.kind == Kind.BellTower) it.copy(level = 2) else it },
-        store = s.store.copy(work = 54),
+        store = s.store.copy(embers = 54),
         // One harder version taken, so the bell tower may grow past the base cap.
         goals = s.goals + (Goal.Sleep to (s.goals[Goal.Sleep] ?: GoalDays()).copy(raised = 1)),
     )
 }
 
-/** [Timed] after keeping [Wake] in its window, which pays work and brings the trader. */
+/** [Timed] after keeping [Wake] in its window, which pays embers and brings the trader. */
 private val Kept: GameState = Actions.checkHabit(Timed, "wake", Today, LocalTime.of(6, 47))
 
 /** The harder version the game would suggest for stretching. */

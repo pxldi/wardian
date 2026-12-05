@@ -26,7 +26,7 @@ object Outposts {
     const val EVERY = 3
 
     /** What building up [t] costs: more for a place further out. Provisional. */
-    fun cost(t: Target) = Stock(timber = 180 + 90 * t.age, iron = 25 + 20 * t.age, work = 20 + 5 * t.age)
+    fun cost(t: Target) = Stock(timber = 180 + 90 * t.age, iron = 25 + 20 * t.age, embers = 20 + 5 * t.age)
 
     /** Why [t] cannot be built up now, or null. */
     fun blocked(s: GameState, t: Target): String? = when {

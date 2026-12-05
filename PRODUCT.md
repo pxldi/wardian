@@ -32,14 +32,14 @@ The paid apps in this niche (Monke: every feature behind a subscription, 3.0 on 
 ## Capabilities and Constraints
 
 v1 pillars:
-1. Habits build a village: each habit brings in food or timber; focus minutes, finished steps and timed habits kept in their window pay work, which every building needs; buildings yield on active days.
+1. Habits build a village: each habit brings in food or timber; focus minutes, finished steps and timed habits kept in their window pay embers, which every building needs; buildings yield on active days.
 2. War the user starts: a campaign map of seven targets over three Hearth levels; deploy-and-watch battles; iron only comes from war; taken places pay tribute.
 3. Defence the user starts: raiders attack the hall in three waves; whatever breaks is repaired at once, win or lose.
 4. Start-helpers: a 2-minute start, tasks split into steps, one "now" task at a time.
 
 Out of v1: gods and myth powers, app blocking (needs Accessibility), other players.
 
-Name: Keepwell (a keep, kept well). Resources, four as in Clash of Clans: timber builds, food feeds the army and the forge, iron comes from war, work comes from effort. Hearth levels, each with a name: Spark, Kindling, Ember, then one more per content drop.
+Name: Keepwell (a keep, kept well). Resources, four as in Clash of Clans: timber builds, food feeds the army and the forge, iron comes from war, embers come from effort. Hearth levels, each with a name: Spark, Kindling, Ember, then one more per content drop.
 
 ## Brand Commitments
 

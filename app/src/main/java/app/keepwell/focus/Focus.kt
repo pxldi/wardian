@@ -71,7 +71,7 @@ object Focus {
         val note = Notification.Builder(context, CHANNEL_DONE)
             .setSmallIcon(R.drawable.ic_notify)
             .setContentTitle("Session held")
-            .setContentText("$minutes min of focus. +$reward work for your builders.")
+            .setContentText("$minutes min of focus. +$reward embers for your builders.")
             .setCategory(Notification.CATEGORY_REMINDER)
             .setAutoCancel(true)
             .setContentIntent(openApp(context))

@@ -97,7 +97,7 @@ fun TodayChip(vm: GameUi, onOpen: () -> Unit) {
 
 /**
  * The next step of the now-task, two minutes at a time. With no task waiting it adds one instead.
- * Starting pays work before anything is done.
+ * Starting pays embers before anything is done.
  */
 @Composable
 fun StartBanner(vm: GameUi, onAddTask: () -> Unit) {
@@ -107,7 +107,7 @@ fun StartBanner(vm: GameUi, onAddTask: () -> Unit) {
     StartPill(
         kicker = when {
             task == null -> "Nothing waiting"
-            left == null -> "Begin · +${Rules.START_BONUS} work"
+            left == null -> "Begin · +${Rules.START_BONUS} embers"
             left > 0 -> "%d:%02d left · tap when done".format(left / 60, left % 60)
             else -> "Time is up · tap when done"
         },
@@ -273,7 +273,7 @@ private fun LiveHabit(vm: GameUi, h: Habit, onEdit: (Draft) -> Unit, onTrader: (
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 val n = Rules.habitReward(h, vm.today)
                 Amount(h.yields.icon, "+$n", Modifier.clearAndSetSemantics { contentDescription = "brings $n ${h.yields.label}" })
-                Amount(KwIcon.Work, "+${Rules.TIMED_WORK}", Modifier.clearAndSetSemantics { contentDescription = "and ${Rules.TIMED_WORK} work for keeping it in its window" })
+                Amount(KwIcon.Embers, "+${Rules.TIMED_EMBERS}", Modifier.clearAndSetSemantics { contentDescription = "and ${Rules.TIMED_EMBERS} embers for keeping it in its window" })
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -324,7 +324,7 @@ private fun TaskRow(vm: GameUi, t: Task, now: Boolean, onEdit: (Draft) -> Unit) 
     ) {
         Medal(KwIcon.Begin, 36.dp)
         RowText(t.name, if (now) "Next step: ${t.nextStep?.text.orEmpty()}" else "Tap to do this first", Modifier.weight(1f))
-        if (now) Amount(KwIcon.Work, "+${Rules.START_BONUS}")
+        if (now) Amount(KwIcon.Embers, "+${Rules.START_BONUS}")
     }
 }
 

@@ -87,7 +87,7 @@ class SaveTest {
             food = n("food") + n("lore"),
             timber = n("timber") + n("stone"),
             iron = n("iron") + n("relics") * Save.RELIC_IRON,
-            work = n("work") + n("embers") * Save.EMBER_WORK,
+            embers = n("work") + n("embers") * Save.OLD_EMBER,
         )
     }
 
@@ -121,7 +121,7 @@ class SaveTest {
             "sites":[{"id":2,"kind":"Quarry","level":3,"x":8,"z":8,"left":1000,"upgrade":true}],
             "nextId":4}}"""
         val s = Save.decode(old)
-        assertEquals(Stock(food = 50, timber = 50, iron = 55, work = 19), s.store)
+        assertEquals(Stock(food = 50, timber = 50, iron = 55, embers = 19), s.store)
         assertEquals(listOf(Res.Timber, Res.Food, Res.Timber), s.habits.map { it.yields })
         assertEquals(listOf(Kind.Hall, Kind.Lumber, Kind.Farm), s.buildings.map { it.kind })
         assertEquals("levels and places stay", listOf(3 to (14 to 14), 2 to (8 to 8), 3 to (20 to 8)), s.buildings.map { it.level to (it.x to it.z) })

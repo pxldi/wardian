@@ -10,8 +10,8 @@ Code: `app/src/main/java/app/keepwell/ui/kit/`. Every screen is built from it. I
 
 ## Screen rules
 
-- A screen shows only the currencies it can spend. The village HUD shows food, timber, stone and
-  work. The trader shows the currencies it takes and embers. The bell tower shows embers alone.
+- A screen shows only the currencies it can spend. The village HUD shows food, timber and embers,
+  plus iron once there is some. The trader shows the currencies it takes. The bell tower shows embers alone.
   The army sheet shows food, timber and iron. If nothing on the screen costs a currency, its bar
   is not there.
 - The Today screen shows no storage bars.

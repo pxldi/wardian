@@ -19,7 +19,7 @@ object Playthrough {
 
     /**
      * The same player with a routine: a timed wake-up habit for sleep and waking, kept at 8:00 every
-     * day, whose work raises the bell tower, and reading set to the study goal. It takes every
+     * day, whose embers raise the bell tower, and reading set to the study goal. It takes every
      * harder version the game suggests that it can name.
      */
     fun routineStart(): GameState {
@@ -74,18 +74,18 @@ object Playthrough {
         return s
     }
 
-    /** Takes harder versions, and raises the goal buildings a timed habit serves with the work the next Hearth level can spare. */
+    /** Takes harder versions, and raises the goal buildings a timed habit serves with the embers the next Hearth level can spare. */
     private fun tend(start: GameState, day: LocalDate, now: Long): GameState {
         var s = start
         Growth.first(s, day)?.let { g -> s = if (g.next != null) Growth.accept(s, g.habitId, day, g.next) else Growth.decline(s, g.habitId, day) }
-        // Only the work the next Hearth level does not need, as a player saving for it would.
+        // Only the embers the next Hearth level does not need, as a player saving for it would.
         val hall = s.buildings.first { it.kind == Kind.Hall }
-        val keep = hall.kind.levels.getOrNull(hall.level)?.cost?.work ?: 0
+        val keep = hall.kind.levels.getOrNull(hall.level)?.cost?.embers ?: 0
         for (g in Goal.entries) {
             if (!Goals.timed(s, g)) continue
             val b = Goals.building(s, g) ?: continue
-            val cost = b.kind.levels.getOrNull(b.level)?.cost?.work ?: continue
-            if (s.store.work - cost < keep) continue
+            val cost = b.kind.levels.getOrNull(b.level)?.cost?.embers ?: continue
+            if (s.store.embers - cost < keep) continue
             Actions.upgrade(s, b.id, now)?.let { s = it }
         }
         return s

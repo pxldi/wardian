@@ -51,13 +51,13 @@ class GrowthTest {
         assertNull(s.next)
     }
 
-    @Test fun yesPaysWorkAndRaisesTheGoalCap() {
+    @Test fun yesPaysEmbersAndRaisesTheGoalCap() {
         var s = Actions.saveHabit(Start.village(), read.copy(doneOn = emptySet()))
         s = s.copy(habits = s.habits.map { it.copy(doneOn = threeWeeks) }, goals = mapOf(Goal.Study to GoalDays(kept = 25)))
         s = Goals.levelUp(s)
         assertEquals(2, Goals.level(s, Goal.Study))
         val after = Growth.accept(s, "read", today, Growth.suggest(s.habits.single(), today)!!.next!!)
-        assertEquals(s.store.work + Growth.WORK, after.store.work)
+        assertEquals(s.store.embers + Growth.EMBERS, after.store.embers)
         assertEquals(3, Goals.cap(after, Goal.Study))
         assertEquals("25 days kept already earn level 3", 3, Goals.level(after, Goal.Study))
         val h = after.habits.single()

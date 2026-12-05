@@ -221,7 +221,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         message = "${habit.name}: +$reward ${habit.yields.label}" + when {
             grown != null -> ". The ${grown.kind.label.lowercase()} reaches level ${grown.level}."
             habit.goal == Goal.Sleep && state.bellAt != before.bellAt -> ". The bell rings: builders work faster for an hour."
-            w != null -> ", +${Rules.TIMED_WORK} work for keeping it in its window."
+            w != null -> ", +${Rules.TIMED_EMBERS} embers for keeping it in its window."
             else -> ""
         }
     }
@@ -251,7 +251,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         val before = state
         update(Growth.accept(state, id, today, next))
         val goal = next.goal
-        message = "${next.name.trim()}: +${Growth.WORK} work" +
+        message = "${next.name.trim()}: +${Growth.EMBERS} embers" +
             if (goal != null && Goals.cap(state, goal) > Goals.cap(before, goal)) ". The ${goal.kind.label.lowercase()} can grow a level higher." else ""
     }
 
@@ -280,7 +280,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
                 startSecondsLeft = (startSecondsLeft ?: 1) - 1
             }
         }
-        message = "Started. +${Rules.START_BONUS} work for starting"
+        message = "Started. +${Rules.START_BONUS} embers for starting"
         Audio.play(Sfx.Coins)
     }
 
@@ -289,7 +289,7 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         val step = task.nextStep?.text ?: return
         update(Actions.completeStep(state, task.id, today))
         stopStart()
-        message = "“$step” done: +${Rules.STEP_REWARD} work"
+        message = "“$step” done: +${Rules.STEP_REWARD} embers"
         Audio.play(Sfx.HabitKept)
         Audio.playLater(Sfx.Coins, 280)
     }
@@ -635,15 +635,15 @@ class GameViewModel(app: Application) : AndroidViewModel(app), GameUi {
         Focus.stop(app)
         val reward = Rules.focusReward(result)
         if (result.finished) Audio.play(Sfx.FocusEnd)
-        message = if (result.finished) "Session held. +$reward work."
-        else "You left after ${result.minutesDone} min. +$reward work, half the minutes."
+        message = if (result.finished) "Session held. +$reward embers."
+        else "You left after ${result.minutesDone} min. +$reward embers, half the minutes."
     }
 
     // Debug builds only: shortcuts for trying every screen without waiting days.
 
     override fun debugGrant() {
         val finished = state.sites.size
-        update(Actions.finishAll(state.copy(store = state.store + Stock(food = 800, timber = 1000, iron = 125, work = 300)), System.currentTimeMillis()))
+        update(Actions.finishAll(state.copy(store = state.store + Stock(food = 800, timber = 1000, iron = 125, embers = 300)), System.currentTimeMillis()))
         message = "Granted a pile of everything" + if (finished > 0) " and finished $finished buildings" else ""
     }
 

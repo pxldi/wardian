@@ -25,8 +25,8 @@ enum class Offer(val label: String, val blurb: String, val cost: Stock) {
 /**
  * The trader's cart stands by the Hearth while a timed habit's window is open, and a little after so
  * a tick in the last minute still gets its trade. He has one offer a day. Keeping a timed habit in its
- * window pays [Rules.TIMED_WORK] work on its own ([Actions.checkHabit]); the trader once sold embers
- * for it, and save version 6 turned those into work.
+ * window pays [Rules.TIMED_EMBERS] embers on its own ([Actions.checkHabit]); the trader once sold
+ * them, and save version 6 made the old work into embers too.
  */
 object Trader {
     const val MODEL = "trader_cart"

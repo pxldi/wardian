@@ -53,15 +53,15 @@ class GoalsTest {
         assertEquals(1, Goals.days(s, Goal.Study))
     }
 
-    @Test fun aTimedGoalIsRaisedWithWorkNotDays() {
+    @Test fun aTimedGoalIsRaisedWithEmbersNotDays() {
         var s = keep(with(wake), "wake", 30, LocalTime.of(7, 0))
         assertEquals("days alone do not level it", 1, Goals.level(s, Goal.Sleep))
         val tower = Goals.building(s, Goal.Sleep)!!
-        val cost = Kind.BellTower.levels[1].cost.work
-        assertNull(Actions.upgrade(s.copy(store = s.store.copy(work = cost - 1)), tower.id, 0L))
-        s = Actions.upgrade(s.copy(store = s.store.copy(work = cost + 90)), tower.id, 0L)!!
+        val cost = Kind.BellTower.levels[1].cost.embers
+        assertNull(Actions.upgrade(s.copy(store = s.store.copy(embers = cost - 1)), tower.id, 0L))
+        s = Actions.upgrade(s.copy(store = s.store.copy(embers = cost + 90)), tower.id, 0L)!!
         assertEquals("instant, no builder", 2, Goals.level(s, Goal.Sleep))
-        assertEquals(90, s.store.work)
+        assertEquals(90, s.store.embers)
         assertTrue(s.sites.isEmpty())
         assertNull("level 3 waits for a harder version", Actions.upgrade(s, s.buildings.first { it.kind == Kind.BellTower }.id, 0L))
     }
@@ -69,7 +69,7 @@ class GoalsTest {
     @Test fun aDeletedTimedHabitKeepsTheLevelAndCountsDaysFromZero() {
         var s = keep(with(wake, wake.copy(id = "early", name = "Lights on", window = null)), "early", 5)
         val tower = Goals.building(s, Goal.Sleep)!!
-        s = Actions.upgrade(s.copy(store = s.store + Stock(work = 36)), tower.id, 0L)!!
+        s = Actions.upgrade(s.copy(store = s.store + Stock(embers = 36)), tower.id, 0L)!!
         s = Actions.deleteHabit(s, "wake")
         assertEquals(2, Goals.level(s, Goal.Sleep))
         assertEquals(0, Goals.days(s, Goal.Sleep))
@@ -164,7 +164,7 @@ class GoalsTest {
             reached.putIfAbsent(Village.hearth(s), day)
             d = d.plusDays(1)
         }
-        println("routine: hearth levels on days $reached; bell ${Goals.level(s, Goal.Sleep)}, scriptorium ${Goals.level(s, Goal.Study)}, work ${s.store.work}")
+        println("routine: hearth levels on days $reached; bell ${Goals.level(s, Goal.Sleep)}, scriptorium ${Goals.level(s, Goal.Study)}, embers ${s.store.embers}")
         assertTrue("Hearth 2 on day ${reached[2]}", (reached[2] ?: 99) <= 9)
         assertTrue("Hearth 3 on day ${reached[3]}", (reached[3] ?: 99) <= 19)
         assertEquals(3, Goals.level(s, Goal.Sleep))

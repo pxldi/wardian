@@ -21,7 +21,7 @@ Keepwell turns habits, task steps and focus sessions into the resources of a sma
 
 - **Habits bring in resources.** Each habit brings in food or timber when you tick it. A day counts only when the habit itself is done.
 - **Focus pays your builders.** Each minute of a focus session is one work, and finishing adds 20%. Every building needs work. Building takes real time, from 5 minutes for a farm to 8 hours for the hearth, and builders work 5 times faster while a session runs. Locking the phone is fine; switching to another app ends the session early at half the work.
-- **Starting pays.** The big button shows only the next step of your current task ("Open the envelope", not "Do taxes"). Pressing "just 2 minutes" pays work before you have done anything.
+- **Starting pays.** The big button shows only the next step of your current task ("Open the envelope", not "Do taxes"). Pressing "just 2 minutes" pays embers before you have done anything.
 - **Buildings yield on days you show up.** Farms, lumber camps, quarries and the library pay out on every active day.
 - **War is yours to start.** The campaign map has seven places, from a wolf den to the old capital. You pick a target, drop your troops on the field and watch them fight. Iron only comes from war, and a place you take sends tribute every active day.
 - **Defend when you like.** Raiders come in three waves for your hall. Your troops and towers hold it. Whatever they break is repaired the moment the fight ends, win or lose.

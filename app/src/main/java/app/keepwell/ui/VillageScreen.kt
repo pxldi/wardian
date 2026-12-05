@@ -147,9 +147,9 @@ private fun hudKeys(vm: GameUi, o: Overlays): List<Res> {
     return when {
         o.today || o.editing != null -> emptyList()
         o.trading -> listOf(Res.Food, Res.Timber, Res.Iron)
-        goal -> listOf(Res.Work)
+        goal -> listOf(Res.Embers)
         o.battle -> listOf(Res.Food, Res.Timber, Res.Iron)
-        else -> listOf(Res.Food, Res.Timber) + (if (s.store.iron > 0) listOf(Res.Iron) else emptyList()) + Res.Work
+        else -> listOf(Res.Food, Res.Timber) + (if (s.store.iron > 0) listOf(Res.Iron) else emptyList()) + Res.Embers
     }
 }
 
@@ -418,7 +418,7 @@ private fun ColumnScope.Buildings(vm: GameUi, onClose: () -> Unit) {
         }
     }
     Note(
-        "Work comes from focus sessions and finished steps. Everything else comes from habits, your buildings and war.",
+        "Embers come from focus sessions, finished steps and timed habits. Everything else comes from habits, your buildings and war.",
         Modifier.padding(top = 10.dp, start = 4.dp, end = 4.dp), small = true,
     )
 }
@@ -675,7 +675,7 @@ private fun nextEffect(b: Building): String? {
 
 /**
  * A goal building: what it does, the last seven days of its goal, and how it reaches the next level.
- * Without a timed habit it levels by days kept; with one it is raised with work.
+ * Without a timed habit it levels by days kept; with one it is raised with embers.
  */
 @Composable
 private fun GoalSheet(vm: GameUi, b: Building, g: Goal, visible: Boolean, onClose: () -> Unit, onTrader: () -> Unit) {
@@ -694,7 +694,7 @@ private fun GoalSheet(vm: GameUi, b: Building, g: Goal, visible: Boolean, onClos
                 if (moveInFoot) KwButton("Move", { vm.beginMove(b.id) }, Modifier.weight(1f), tone = ButtonTone.Gold)
                 if (raise) {
                     val ok = Village.blockedUpgrade(s, b) == null && s.store.covers(next.cost)
-                    ActButton("Raise", { vm.upgrade(b.id); onClose() }, Modifier.weight(1.3f), enabled = ok, costIcon = KwIcon.Work, cost = "${next.cost.work}")
+                    ActButton("Raise", { vm.upgrade(b.id); onClose() }, Modifier.weight(1.3f), enabled = ok, costIcon = KwIcon.Embers, cost = "${next.cost.embers}")
                 }
                 if (trader) KwButton("Trader", { onClose(); onTrader() }, Modifier.weight(1f), tone = ButtonTone.Gold, icon = KwIcon.Trader)
             }
@@ -725,21 +725,21 @@ private fun GoalSheet(vm: GameUi, b: Building, g: Goal, visible: Boolean, onClos
             TapRow(null) {
                 Column(Modifier.weight(1f)) {
                     if (timed) {
-                        val need = next.cost.work
-                        LabeledProgressBar((s.store.work.toFloat() / need).coerceIn(0f, 1f), "${minOf(s.store.work, need)} of $need work", fill = KwFill.Work)
+                        val need = next.cost.embers
+                        LabeledProgressBar((s.store.embers.toFloat() / need).coerceIn(0f, 1f), "${minOf(s.store.embers, need)} of $need embers")
                     } else {
                         val need = Goals.DAYS[b.level]
                         LabeledProgressBar((Goals.days(s, g).toFloat() / need).coerceIn(0f, 1f), "${minOf(Goals.days(s, g), need)} of $need days", fill = KwFill.Work)
                     }
                     Note(goalNext(g, b), Modifier.padding(top = 6.dp), small = true)
                 }
-                KwIconImage(if (timed) KwIcon.Work else KwIcon.Day, 34.dp)
+                KwIconImage(if (timed) KwIcon.Embers else KwIcon.Day, 34.dp)
             }
             Note(
                 when {
                     g !in Goals.live(s) -> "No habit has this goal now, so it stays as it is."
-                    timed -> "A timed habit serves it, so it is raised with work."
-                    else -> "It levels by itself with the days its goal is kept. A timed habit would raise it with work instead."
+                    timed -> "A timed habit serves it, so it is raised with embers."
+                    else -> "It levels by itself with the days its goal is kept. A timed habit would raise it with embers instead."
                 },
                 Modifier.padding(top = 8.dp, start = 4.dp, end = 4.dp), small = true,
             )
@@ -824,7 +824,7 @@ fun TraderSheet(vm: GameUi, visible: Boolean, onClose: () -> Unit) {
         blocked?.let { Warning(it, Modifier.padding(top = 6.dp, start = 4.dp)) }
         Row(Modifier.padding(top = 14.dp, start = 4.dp, end = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             KwIconImage(KwIcon.Info, 22.dp)
-            Note("Keeping a timed habit in its window pays ${Rules.TIMED_WORK} work. The trader brings a new offer each day.", small = true)
+            Note("Keeping a timed habit in its window pays ${Rules.TIMED_EMBERS} embers. The trader brings a new offer each day.", small = true)
         }
     }
 }
@@ -837,7 +837,7 @@ private val Offer.icon: KwIcon
         Offer.Grain -> KwIcon.Food
     }
 
-/** The harder version the game suggests: yes pays work and lets the goal building grow; no costs nothing. */
+/** The harder version the game suggests: yes pays embers and lets the goal building grow; no costs nothing. */
 @Composable
 fun GrowthSheet(vm: GameUi, visible: Boolean, onEdit: (Draft) -> Unit, onClose: () -> Unit) {
     val g = vm.suggestion
@@ -866,7 +866,7 @@ fun GrowthSheet(vm: GameUi, visible: Boolean, onEdit: (Draft) -> Unit, onClose: 
         TapRow(null) {
             Medal(h.yields.icon)
             RowText(g.text, h.name, Modifier.weight(1f))
-            Amount(KwIcon.Work, "+${Growth.WORK}")
+            Amount(KwIcon.Embers, "+${Growth.EMBERS}")
         }
         val goal = h.goal
         if (goal != null) Note(

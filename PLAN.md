@@ -26,7 +26,7 @@ Lessons:
 
 ### Core loop
 ```
-habit / task step / focus minute ──► resources and work ──► build, train, research
+habit / task step / focus minute ──► resources and embers ──► build, train, research
         ▲                                                          │
         │                       buildings yield on active days ◄───┤
         │                                                          ▼
@@ -38,13 +38,13 @@ habit / task step / focus minute ──► resources and work ──► build, t
 |---|---|
 | Habit done | 10 + momentum (days kept in the last 14, capped at 10) of the habit's resource: food or timber |
 | First habit after a missed day | +5 comeback bonus |
-| Press "just 2 minutes" on a task | +2 work, before any work is done |
-| Finish a task step | +5 work |
-| Focus session finished | 1 work per minute, +20% |
+| Press "just 2 minutes" on a task | +2 embers, before any work is done |
+| Finish a task step | +5 embers |
+| Focus session finished | 1 ember per minute, +20% |
 | Focus session left early | half the minutes done |
 | Any focus time | builders work 5× faster while it runs |
 | Each active day | every building's yield, plus tribute from every place taken |
-| Timed habit kept in its window | +9 work, and the trader's cart comes with one offer a day |
+| Timed habit kept in its window | +9 embers, and the trader's cart comes with one offer a day |
 
 Momentum loses one point per miss and never resets to zero. Nothing lowers your store except spending.
 

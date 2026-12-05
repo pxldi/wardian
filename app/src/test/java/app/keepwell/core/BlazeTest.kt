@@ -73,7 +73,7 @@ class BlazeTest {
     }
 
     @Test fun theMortarOpensAtBlazeWithOneToBuild() {
-        val v = Start.village().copy(store = Stock(food = 999, timber = 999, iron = 999, work = 999))
+        val v = Start.village().copy(store = Stock(food = 999, timber = 999, iron = 999, embers = 999))
         val s = v.copy(buildings = v.buildings.map { if (it.kind == Kind.Hall) it.copy(level = 4) else it })
         assertEquals("Opens at Hearth 5 · Blaze", Village.blockedBuild(s, Kind.Mortar))
         assertEquals(listOf(0, 0, 0, 0, 1), Kind.Mortar.counts)
@@ -95,7 +95,7 @@ class BlazeTest {
     // Outposts.
 
     private fun blaze(): GameState {
-        val s = Start.village().copy(taken = setOf("den", "mill", "ford"), store = Stock(timber = 1998, iron = 174, work = 99))
+        val s = Start.village().copy(taken = setOf("den", "mill", "ford"), store = Stock(timber = 1998, iron = 174, embers = 99))
         return s.copy(buildings = s.buildings.map { if (it.kind == Kind.Hall) it.copy(level = 5) else it })
     }
 

@@ -64,13 +64,13 @@ The core comes before any drop. It is the base the drops build on.
 
 **Four resources** (save version 6). The village had eight resources; it now has four, as Clash of
 Clans does: timber builds (its gold), food feeds the army and pays for the Hearth and the forge (its
-elixir), iron comes from war (its dark elixir), and work comes from focus, task steps and timed
-habits (its gems). Stone became timber, lore food, each relic 25 iron and each ember 3 work, what
-the trader charged for one. The quarry became a lumber camp and the library a farm, so the lumber
+elixir), iron comes from war (its dark elixir), and embers come from focus, task steps and timed
+habits (its gems). Stone became timber, lore food and each relic 25 iron. Work became embers one for
+one, and each old ember 3 new ones, the work the trader charged for one. The quarry became a lumber camp and the library a farm, so the lumber
 camp and farm allow as many as the two did together. Habits yield food or timber. A place that paid
 a relic now pays a 25 iron prize the first time it falls. The trader no longer sells embers: a timed
-habit kept in its window pays 9 work on the spot, and goal buildings are raised with work (36, then
-90). A harder version pays 30 work. Older saves are converted on load and lose nothing. The notes
+habit kept in its window pays 9 embers on the spot, and goal buildings are raised with 36, then 90
+embers. A harder version pays 30. Older saves are converted on load and lose nothing. The notes
 below keep the names of the time they were written in.
 
 1. **Hearth and fog edge** (done). Rename the town hall and ages. The Wonder goes. A save that has a

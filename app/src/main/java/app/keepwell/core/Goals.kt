@@ -24,7 +24,7 @@ data class GoalDays(val kept: Int = 0, val last: LocalDate? = null, val raised: 
 
 /**
  * Goal buildings. A goal's building stands as soon as a habit has the goal. Without a timed habit it
- * levels by itself with the days the goal is kept; with one it is raised with work
+ * levels by itself with the days the goal is kept; with one it is raised with embers
  * instead, so a timed routine is part of the climb. The building keeps its level for good.
  */
 object Goals {
@@ -55,7 +55,7 @@ object Goals {
     /** Goals that a habit has now. A goal whose habits were all deleted keeps its building but gates nothing. */
     fun live(s: GameState): Set<Goal> = s.habits.mapNotNull { it.goal }.toSet()
 
-    /** True when a timed habit serves [g], so its building is raised with work. */
+    /** True when a timed habit serves [g], so its building is raised with embers. */
     fun timed(s: GameState, g: Goal): Boolean = s.habits.any { it.goal == g && it.window != null }
 
     fun days(s: GameState, g: Goal): Int = s.goals[g]?.kept ?: 0

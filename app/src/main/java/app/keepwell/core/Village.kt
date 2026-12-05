@@ -4,13 +4,13 @@ import kotlinx.serialization.Serializable
 
 /**
  * A resource. Four, as in Clash of Clans: timber builds (its gold), food feeds the army and the
- * forge (its elixir), iron only comes from war (its dark elixir), and work comes from focus, task
+ * forge (its elixir), iron only comes from war (its dark elixir), and embers come from focus, task
  * steps and timed habits (its gems). Habits pay food or timber. The names are part of the save format.
- * Save version 5 and older also had stone, lore, relics and embers ([Save.RESOURCES]).
+ * Save version 5 and older had eight: also stone, lore, relics, and work where embers are now ([Save.RESOURCES]).
  */
 @Serializable
 enum class Res(val label: String) {
-    Food("food"), Timber("timber"), Iron("iron"), Work("work");
+    Food("food"), Timber("timber"), Iron("iron"), Embers("embers");
 
     companion object {
         /** What a habit can yield. */
@@ -24,23 +24,23 @@ data class Stock(
     val food: Int = 0,
     val timber: Int = 0,
     val iron: Int = 0,
-    val work: Int = 0,
+    val embers: Int = 0,
 ) {
     operator fun get(r: Res): Int = when (r) {
         Res.Food -> food
         Res.Timber -> timber
         Res.Iron -> iron
-        Res.Work -> work
+        Res.Embers -> embers
     }
 
-    operator fun plus(o: Stock) = Stock(food + o.food, timber + o.timber, iron + o.iron, work + o.work)
-    operator fun minus(o: Stock) = Stock(food - o.food, timber - o.timber, iron - o.iron, work - o.work)
+    operator fun plus(o: Stock) = Stock(food + o.food, timber + o.timber, iron + o.iron, embers + o.embers)
+    operator fun minus(o: Stock) = Stock(food - o.food, timber - o.timber, iron - o.iron, embers - o.embers)
 
     /** [n] times this amount. */
-    operator fun times(n: Int) = Stock(food * n, timber * n, iron * n, work * n)
+    operator fun times(n: Int) = Stock(food * n, timber * n, iron * n, embers * n)
 
     /** Every amount scaled and rounded down. */
-    fun share(f: Float) = Stock((food * f).toInt(), (timber * f).toInt(), (iron * f).toInt(), (work * f).toInt())
+    fun share(f: Float) = Stock((food * f).toInt(), (timber * f).toInt(), (iron * f).toInt(), (embers * f).toInt())
 
     fun covers(cost: Stock): Boolean = Res.entries.all { this[it] >= cost[it] }
 
@@ -54,7 +54,7 @@ data class Stock(
             Res.Food -> Stock(food = n)
             Res.Timber -> Stock(timber = n)
             Res.Iron -> Stock(iron = n)
-            Res.Work -> Stock(work = n)
+            Res.Embers -> Stock(embers = n)
         }
     }
 }
@@ -97,114 +97,114 @@ enum class Kind(
         "Hearth", 3, listOf(1, 1, 1, 1, 1), listOf(1, 2, 3, 4, 5),
         listOf(
             Level(Stock(), 500),
-            Level(Stock(food = 105, timber = 170, work = 25), 700, activeDays = 6, minutes = 240),
-            Level(Stock(food = 190, timber = 240, work = 30), 900, activeDays = 18, minutes = 480),
-            Level(Stock(food = 320, timber = 340, iron = 25, work = 45), 1100, activeDays = 45, minutes = 720),
+            Level(Stock(food = 105, timber = 170, embers = 25), 700, activeDays = 6, minutes = 240),
+            Level(Stock(food = 190, timber = 240, embers = 30), 900, activeDays = 18, minutes = 480),
+            Level(Stock(food = 320, timber = 340, iron = 25, embers = 45), 1100, activeDays = 45, minutes = 720),
             // Blaze, the second content drop (docs/CONTENT.md).
-            Level(Stock(food = 460, timber = 520, iron = 65, work = 60), 1300, activeDays = 72, minutes = 960),
+            Level(Stock(food = 460, timber = 520, iron = 65, embers = 60), 1300, activeDays = 72, minutes = 960),
         ),
         "The heart of the village. Each level of the hearth opens more buildings and higher levels.",
     ),
     House(
         "House", 2, listOf(1, 2, 3, 4, 4), listOf(1, 2, 3, 4, 4),
         listOf(
-            Level(Stock(timber = 40, work = 10), 120, minutes = 10),
-            Level(Stock(food = 40, timber = 120, work = 15), 160, minutes = 60),
-            Level(Stock(food = 100, timber = 240, iron = 5, work = 25), 200, minutes = 180),
-            Level(Stock(food = 180, timber = 360, iron = 5, work = 35), 240, minutes = 300),
+            Level(Stock(timber = 40, embers = 10), 120, minutes = 10),
+            Level(Stock(food = 40, timber = 120, embers = 15), 160, minutes = 60),
+            Level(Stock(food = 100, timber = 240, iron = 5, embers = 25), 200, minutes = 180),
+            Level(Stock(food = 180, timber = 360, iron = 5, embers = 35), 240, minutes = 300),
         ),
         "Home to a builder: each house gives the village one more. Each level up makes every builder a little faster.",
     ),
     Camp(
         "Army camp", 3, listOf(1, 2, 3, 4, 4), listOf(1, 2, 3, 3, 3),
         listOf(
-            Level(Stock(timber = 60, work = 10), 160, space = 6, minutes = 10),
-            Level(Stock(food = 50, timber = 130, work = 15), 220, space = 8, minutes = 60),
-            Level(Stock(food = 150, timber = 350, iron = 5, work = 35), 280, space = 10, minutes = 180),
+            Level(Stock(timber = 60, embers = 10), 160, space = 6, minutes = 10),
+            Level(Stock(food = 50, timber = 130, embers = 15), 220, space = 8, minutes = 60),
+            Level(Stock(food = 150, timber = 350, iron = 5, embers = 35), 280, space = 10, minutes = 180),
         ),
         "Holds the army. Troops you train wait here until you send them out.",
     ),
     Farm(
         "Farm", 2, listOf(2, 3, 4, 4, 4), listOf(1, 2, 3, 3, 4),
         listOf(
-            Level(Stock(timber = 30, work = 10), 100, yields = Stock(food = 12), minutes = 5),
-            Level(Stock(timber = 100, work = 15), 130, yields = Stock(food = 20), minutes = 45),
-            Level(Stock(food = 20, timber = 200, work = 25), 160, yields = Stock(food = 30), minutes = 150),
-            Level(Stock(food = 40, timber = 340, iron = 20, work = 35), 190, yields = Stock(food = 42), minutes = 480),
+            Level(Stock(timber = 30, embers = 10), 100, yields = Stock(food = 12), minutes = 5),
+            Level(Stock(timber = 100, embers = 15), 130, yields = Stock(food = 20), minutes = 45),
+            Level(Stock(food = 20, timber = 200, embers = 25), 160, yields = Stock(food = 30), minutes = 150),
+            Level(Stock(food = 40, timber = 340, iron = 20, embers = 35), 190, yields = Stock(food = 42), minutes = 480),
         ),
         "Yields food on every day you show up. Food feeds the army and pays for the hearth and the forge.",
     ),
     Lumber(
         "Lumber camp", 2, listOf(2, 3, 5, 5, 5), listOf(1, 2, 3, 3, 4),
         listOf(
-            Level(Stock(food = 20, timber = 20, work = 10), 100, yields = Stock(timber = 18), minutes = 5),
-            Level(Stock(food = 40, timber = 80, work = 15), 130, yields = Stock(timber = 30), minutes = 45),
-            Level(Stock(food = 100, timber = 160, work = 25), 160, yields = Stock(timber = 45), minutes = 150),
-            Level(Stock(food = 160, timber = 260, iron = 20, work = 35), 190, yields = Stock(timber = 62), minutes = 480),
+            Level(Stock(food = 20, timber = 20, embers = 10), 100, yields = Stock(timber = 18), minutes = 5),
+            Level(Stock(food = 40, timber = 80, embers = 15), 130, yields = Stock(timber = 30), minutes = 45),
+            Level(Stock(food = 100, timber = 160, embers = 25), 160, yields = Stock(timber = 45), minutes = 150),
+            Level(Stock(food = 160, timber = 260, iron = 20, embers = 35), 190, yields = Stock(timber = 62), minutes = 480),
         ),
         "Yields timber on every day you show up. Timber builds everything.",
     ),
     Barracks(
         "Workshop", 2, listOf(1, 1, 1, 1, 1), listOf(1, 2, 2, 2, 2),
         listOf(
-            Level(Stock(timber = 60, work = 10), 150, minutes = 10),
-            Level(Stock(timber = 200, iron = 10, work = 20), 200, minutes = 90),
+            Level(Stock(timber = 60, embers = 10), 150, minutes = 10),
+            Level(Stock(timber = 200, iron = 10, embers = 20), 200, minutes = 90),
         ),
         "Wakes clay brutes and wicker archers. Level 2 wakes moss colossi.",
     ),
     Tower(
         "Tower", 1, listOf(1, 2, 4, 5, 6), listOf(1, 2, 3, 4, 4),
         listOf(
-            Level(Stock(timber = 80, work = 10), 150, damage = 10, minutes = 15),
-            Level(Stock(timber = 130, iron = 5, work = 15), 200, damage = 14, minutes = 60),
-            Level(Stock(timber = 160, iron = 20, work = 25), 260, damage = 18, minutes = 180),
-            Level(Stock(food = 40, timber = 260, iron = 15, work = 35), 320, damage = 22, minutes = 300),
+            Level(Stock(timber = 80, embers = 10), 150, damage = 10, minutes = 15),
+            Level(Stock(timber = 130, iron = 5, embers = 15), 200, damage = 14, minutes = 60),
+            Level(Stock(timber = 160, iron = 20, embers = 25), 260, damage = 18, minutes = 180),
+            Level(Stock(food = 40, timber = 260, iron = 15, embers = 35), 320, damage = 22, minutes = 300),
         ),
         "Shoots raiders when you defend.",
     ),
     Mortar(
         "Ember mortar", 2, listOf(0, 0, 0, 0, 1), listOf(0, 0, 0, 0, 1),
-        listOf(Level(Stock(food = 60, timber = 300, iron = 30, work = 40), 400, damage = 26, splash = 1.2f, minutes = 720)),
+        listOf(Level(Stock(food = 60, timber = 300, iron = 30, embers = 40), 400, damage = 26, splash = 1.2f, minutes = 720)),
         "Lobs embers far over the walls. Each one burns every raider on foot where it lands, but it cannot hit close by.",
     ),
     Forge(
         "Forge", 2, listOf(0, 1, 1, 1, 1), listOf(0, 1, 2, 2, 2),
         listOf(
-            Level(Stock(timber = 200, iron = 10, work = 20), 180, minutes = 90),
-            Level(Stock(timber = 200, iron = 30, work = 30), 220, minutes = 180),
+            Level(Stock(timber = 200, iron = 10, embers = 20), 180, minutes = 90),
+            Level(Stock(timber = 200, iron = 30, embers = 30), 220, minutes = 180),
         ),
         "Turns iron into better troops.",
     ),
     Watermill(
         "Watermill", 2, listOf(0, 1, 1, 1, 1), listOf(0, 1, 1, 1, 1),
-        listOf(Level(Stock(timber = 180, iron = 25, work = 20), 160, minutes = 120)),
+        listOf(Level(Stock(timber = 180, iron = 25, embers = 20), 160, minutes = 120)),
         "Farms yield half again as much food.",
     ),
 
     // Goal buildings come with a habit's goal, not from the build list ([Goals]). Their cost is in
-    // work and is only paid when a timed habit serves the goal; otherwise they level by days kept.
+    // embers and is only paid when a timed habit serves the goal; otherwise they level by days kept.
     BellTower(
         "Bell tower", 2, listOf(1, 1, 1, 1, 1), listOf(3, 3, 3, 3, 3),
-        listOf(Level(Stock(), 160), Level(Stock(work = 36), 200), Level(Stock(work = 90), 240)),
+        listOf(Level(Stock(), 160), Level(Stock(embers = 36), 200), Level(Stock(embers = 90), 240)),
         "Rings when you keep a sleep and waking habit. Builders work faster for an hour after it rings.",
     ),
     TrainingYard(
         "Training yard", 2, listOf(1, 1, 1, 1, 1), listOf(3, 3, 3, 3, 3),
-        listOf(Level(Stock(), 150), Level(Stock(work = 36), 190), Level(Stock(work = 90), 230)),
+        listOf(Level(Stock(), 150), Level(Stock(embers = 36), 190), Level(Stock(embers = 90), 230)),
         "Where exercise shows. Your troops have more health.",
     ),
     Scriptorium(
         "Scriptorium", 2, listOf(1, 1, 1, 1, 1), listOf(3, 3, 3, 3, 3),
         listOf(
             Level(Stock(), 140, yields = Stock(food = 4)),
-            Level(Stock(work = 36), 170, yields = Stock(food = 7)),
-            Level(Stock(work = 90), 200, yields = Stock(food = 10)),
+            Level(Stock(embers = 36), 170, yields = Stock(food = 7)),
+            Level(Stock(embers = 90), 200, yields = Stock(food = 10)),
         ),
         "Where study and reading show. Its scholars keep a garden that yields food on every day you show up.",
     ),
     StandingStone(
         "Standing stone", 1, listOf(1, 1, 1, 1, 1), listOf(3, 3, 3, 3, 3),
-        listOf(Level(Stock(), 200), Level(Stock(work = 36), 260), Level(Stock(work = 90), 320)),
+        listOf(Level(Stock(), 200), Level(Stock(embers = 36), 260), Level(Stock(embers = 90), 320)),
         "Stands for any other goal. Everything the village yields grows a little.",
     ),
 }

@@ -93,7 +93,7 @@ val Res.icon: KwIcon
         Res.Food -> KwIcon.Food
         Res.Timber -> KwIcon.Timber
         Res.Iron -> KwIcon.Iron
-        Res.Work -> KwIcon.Work
+        Res.Embers -> KwIcon.Embers
     }
 
 /** The storage bar fill. */
@@ -102,7 +102,7 @@ val Res.fill: KwFill
         Res.Food -> KwFill.Food
         Res.Timber -> KwFill.Timber
         Res.Iron -> KwFill.Iron
-        Res.Work -> KwFill.Work
+        Res.Embers -> KwFill.Embers
     }
 
 val Kind.icon: KwIcon

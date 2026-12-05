@@ -46,8 +46,8 @@ object Save {
 
     /**
      * The first version with four resources. Older files had eight: their stone becomes timber, lore
-     * food, each relic [RELIC_IRON] iron and each ember [EMBER_WORK] work, so nothing the owner
-     * earned is lost. Habits that yielded stone or lore yield timber or food, and quarries and
+     * food, each relic [RELIC_IRON] iron, work embers one for one, and each old ember [OLD_EMBER]
+     * new ones, so nothing the owner earned is lost. Habits that yielded stone or lore yield timber or food, and quarries and
      * libraries become lumber camps and farms at the same level and place.
      */
     const val RESOURCES = 6
@@ -55,8 +55,8 @@ object Save {
     /** Iron for one relic of an older file. */
     const val RELIC_IRON = 25
 
-    /** Work for one ember of an older file: what the trader charged for one. */
-    const val EMBER_WORK = 3
+    /** Embers for one ember of an older file: the work the trader charged for one, and work is now embers. */
+    const val OLD_EMBER = 3
 
     private val OLD_RES = mapOf("Stone" to "Timber", "Lore" to "Food")
     private val OLD_KINDS = mapOf("Quarry" to "Lumber", "Library" to "Farm")
@@ -68,7 +68,7 @@ object Save {
      * Version 3 dropped the Wonder. A Wonder or a Wonder site in an older file is taken away and its
      * whole cost paid back, its two relics as iron, so nothing the owner spent is lost.
      */
-    val WONDER_REFUND = Stock(food = 800, timber = 900, iron = 150, work = 120)
+    val WONDER_REFUND = Stock(food = 800, timber = 900, iron = 150, embers = 120)
 
     private fun JsonObject.num(key: String) = this[key]?.jsonPrimitive?.intOrNull ?: 0
 
@@ -78,7 +78,7 @@ object Save {
             "food" to JsonPrimitive(o.num("food") + o.num("lore")),
             "timber" to JsonPrimitive(o.num("timber") + o.num("stone")),
             "iron" to JsonPrimitive(o.num("iron") + o.num("relics") * RELIC_IRON),
-            "work" to JsonPrimitive(o.num("work") + o.num("embers") * EMBER_WORK),
+            "embers" to JsonPrimitive(o.num("work") + o.num("embers") * OLD_EMBER),
         ),
     )
 

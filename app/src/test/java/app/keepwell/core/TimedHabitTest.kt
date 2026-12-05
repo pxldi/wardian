@@ -89,18 +89,18 @@ class TimedHabitTest {
         assertEquals(Trade(today, offer = true), s.trade)
     }
 
-    @Test fun aTimedHabitKeptInItsWindowPaysWork() {
+    @Test fun aTimedHabitKeptInItsWindowPaysEmbers() {
         val untimed = Actions.checkHabit(state(wake.copy(window = null)), "wake", today, t(7, 0))
         val timed = Actions.checkHabit(state(wake), "wake", today, t(7, 0))
         assertEquals(untimed.store.food, timed.store.food)
-        assertEquals(untimed.store.work + Rules.TIMED_WORK, timed.store.work)
+        assertEquals(untimed.store.embers + Rules.TIMED_EMBERS, timed.store.embers)
     }
 
     @Test fun twoTimedHabitsPayTwice() {
         val s = state(wake, Habit("walk", "Walk", window = Window(t(7, 0))))
         val one = Actions.checkHabit(s, "wake", today, t(7, 0))
         val both = Actions.checkHabit(one, "walk", today, t(7, 0))
-        assertEquals(one.store.work + Rules.TIMED_WORK, both.store.work)
+        assertEquals(one.store.embers + Rules.TIMED_EMBERS, both.store.embers)
     }
 
     // The trader.
